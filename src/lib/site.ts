@@ -1,0 +1,239 @@
+export const WHATSAPP_NUMBER = '2290153532005'
+export const PHONE_DISPLAY = '+229 01 53 53 20 05'
+export const PHONE_TEL = '+2290153532005'
+export const WHATSAPP_URL = `https://wa.me/${WHATSAPP_NUMBER}`
+export const CONTACT_EMAIL = 'agbessioscar@gmail.com'
+
+export const SITE_NAME = 'AHOTON SERVICES'
+export const SITE_TAGLINE = 'Gbodjè, Abomey-Calavi, Bénin'
+export const SITE_URL_FALLBACK = 'https://ahoton-services.vercel.app'
+export const LEGAL_LAST_UPDATED = '21 décembre 2026'
+
+export const LEGAL = {
+  name: 'AHOTON SERVICES',
+  form: 'Entreprise individuelle',
+  operationMode: 'Exploitation directe',
+  tradeName: 'AHOTON SERVICES',
+  rccm: 'COTONOU N° RB/ABC/23 A 100205',
+  rccmShort: 'RB/ABC/23 A 100205',
+  registry: 'Greffe du Tribunal de Commerce de Cotonou',
+  registeredOn: '29/12/2023',
+  startedOn: '29/12/2023',
+  manager: 'Oscar AGBESSI',
+  addressFull:
+    'Ilôt Carré sans borne, Parcelle Carré sans borne, Maison KOHOVI KOHOVI SEGO, Gbodjè, Abomey-Calavi, Bénin',
+  addressShort: 'Gbodjè, Abomey-Calavi, Bénin',
+  email: CONTACT_EMAIL,
+  phoneDisplay: PHONE_DISPLAY,
+} as const
+
+export const RCCM_ACTIVITIES = [
+  'entretien et nettoyage',
+  'achat et vente de consommables biomédicaux',
+  'stylisme et modélisme',
+  'immobilier',
+  'location de véhicules',
+  'achats, ventes et transformations de produits agricoles',
+  'transport commun',
+  'commerce général',
+  'achats et ventes de matériels électriques',
+  'achats et ventes de matériels et consommables informatiques',
+  'achats et ventes de matériels et équipements médicaux',
+  'BTP',
+  'prestations intellectuelles et formations',
+  'achats et ventes de fournitures de bureau',
+  'achats et ventes de produits d’entretien',
+  'froid et climatisation',
+  'maintenance informatique et réseaux',
+  'quincaillerie',
+  'restauration et services traiteurs',
+  'livraison de colis et courriers',
+] as const
+
+export type PoleId = 'renovation' | 'froid' | 'btp' | 'transport' | 'sante' | 'services'
+
+export type Pole = {
+  id: PoleId
+  index: string
+  name: string
+  shortName: string
+  tagline: string
+  activities: readonly string[]
+  illustrationAlt: string
+}
+
+export const POLES: readonly Pole[] = [
+  {
+    id: 'renovation',
+    index: '01',
+    name: 'Rénovation & entretien',
+    shortName: 'Rénovation',
+    tagline: 'Mobilier de salon, vitrerie, nettoyage et produits d’entretien.',
+    activities: [
+      'Rénovation et fabrication de mobilier de salon',
+      'Vitrerie',
+      'Entretien et nettoyage',
+      'Vente de produits d’entretien',
+    ],
+    illustrationAlt:
+      'Illustration bleu et orange : un fauteuil de salon, un rouleau de peinture et une raclette de vitrier.',
+  },
+  {
+    id: 'froid',
+    index: '02',
+    name: 'Froid & climatisation',
+    shortName: 'Froid',
+    tagline: 'Froid et climatisation, maintenance informatique et réseaux, matériels électriques.',
+    activities: [
+      'Froid et climatisation',
+      'Maintenance informatique et réseaux',
+      'Matériels électriques',
+    ],
+    illustrationAlt:
+      'Illustration bleu et orange : un climatiseur mural, des flux d’air, un boîtier réseau et un éclair électrique.',
+  },
+  {
+    id: 'btp',
+    index: '03',
+    name: 'BTP & immobilier',
+    shortName: 'BTP',
+    tagline: 'BTP, immobilier et quincaillerie.',
+    activities: ['BTP', 'Immobilier', 'Quincaillerie'],
+    illustrationAlt:
+      'Illustration bleu et orange : une maison en construction, une grue, une brique, une clé et un écrou de quincaillerie.',
+  },
+  {
+    id: 'transport',
+    index: '04',
+    name: 'Transport & logistique',
+    shortName: 'Transport',
+    tagline: 'Location de véhicules, transport commun, livraison de colis et courriers, manutention.',
+    activities: [
+      'Location de véhicules',
+      'Transport commun',
+      'Livraison de colis et courriers',
+      'Manutention',
+    ],
+    illustrationAlt:
+      'Illustration bleu et orange : un utilitaire de livraison, un colis, une lettre et un diable de manutention.',
+  },
+  {
+    id: 'sante',
+    index: '05',
+    name: 'Santé & bureautique',
+    shortName: 'Santé',
+    tagline:
+      'Consommables et équipements médicaux, fournitures de bureau, consommables et matériels informatiques.',
+    activities: [
+      'Consommables biomédicaux',
+      'Matériels et équipements médicaux',
+      'Fournitures de bureau',
+      'Consommables et matériels informatiques',
+    ],
+    illustrationAlt:
+      'Illustration bleu et orange : une trousse médicale à croix, un ordinateur portable, une rame de papier et un stylo.',
+  },
+  {
+    id: 'services',
+    index: '06',
+    name: 'Services & accompagnement',
+    shortName: 'Services',
+    tagline:
+      'Formations et prestations intellectuelles, stylisme, restauration, produits agricoles, gardiennage.',
+    activities: [
+      'Prestations intellectuelles et formations (recrutement, formation accueil, conseils)',
+      'Stylisme et modélisme',
+      'Restauration et services traiteurs',
+      'Produits agricoles',
+      'Gardiennage',
+    ],
+    illustrationAlt:
+      'Illustration bleu et orange : une toque, un patron de couture, un cloche de traiteur, un épi de maïs et un bouclier.',
+  },
+] as const
+
+export const NAV_SECTIONS = [
+  { id: 'poles', label: 'Les 6 pôles' },
+  { id: 'methode', label: 'Méthode' },
+  { id: 'apropos', label: 'À propos' },
+  { id: 'faq', label: 'Questions' },
+  { id: 'contact', label: 'Contact' },
+] as const
+
+export const METHOD_STEPS = [
+  {
+    number: '01',
+    title: 'Vous décrivez',
+    text: 'Cinq questions courtes dans l’assistant : le service, votre besoin en une phrase, le lieu, le délai et un contact.',
+  },
+  {
+    number: '02',
+    title: 'Le résumé part sur WhatsApp',
+    text: 'L’assistant prépare un message avec vos réponses. Vous l’envoyez depuis votre propre WhatsApp.',
+  },
+  {
+    number: '03',
+    title: 'AHOTON SERVICES vous répond',
+    text: 'Nous lisons la demande et revenons vers vous sur WhatsApp pour préciser ce qu’il faut.',
+  },
+  {
+    number: '04',
+    title: 'Vous décidez de la suite',
+    text: 'Vous validez ce qui vous convient. Envoyer le formulaire ne crée aucun engagement.',
+  },
+] as const
+
+export const FAQ_ITEMS = [
+  {
+    question: 'Quelles activités propose AHOTON SERVICES ?',
+    answer:
+      'AHOTON SERVICES regroupe six pôles : rénovation et entretien, froid et climatisation, BTP et immobilier, transport et logistique, santé et bureautique, services et accompagnement. Le sommaire de la page détaille les activités de chaque pôle.',
+  },
+  {
+    question: 'Où se trouve AHOTON SERVICES ?',
+    answer:
+      'L’établissement est situé à Gbodjè, Abomey-Calavi, au Bénin. L’adresse complète figure dans les mentions légales. Pour savoir si votre projet entre dans son périmètre, indiquez le lieu du projet dans l’assistant.',
+  },
+  {
+    question: 'Comment demander un devis ou un rendez-vous ?',
+    answer:
+      'Décrivez votre besoin dans l’assistant : il prépare un message pour WhatsApp. Vous pouvez aussi écrire directement au +229 01 53 53 20 05. AHOTON SERVICES vous répond pour préciser votre demande.',
+  },
+  {
+    question: 'L’assistant est-il une intelligence artificielle ?',
+    answer:
+      'Non. L’assistant suit cinq questions fixes et rédige un résumé. Il n’utilise aucun modèle de langage et ne répond pas à des questions libres.',
+  },
+  {
+    question: 'Que deviennent les informations que je laisse ?',
+    answer:
+      'Votre prénom, votre numéro WhatsApp et les détails du projet servent à vous répondre. La page Confidentialité indique quelles données sont collectées, qui y a accès et comment demander leur suppression.',
+  },
+  {
+    question: 'Comment vérifier l’inscription de l’entreprise ?',
+    answer:
+      'AHOTON SERVICES est une entreprise individuelle immatriculée au RCCM sous le numéro COTONOU N° RB/ABC/23 A 100205, au greffe du Tribunal de Commerce de Cotonou, depuis le 29/12/2023.',
+  },
+  {
+    question: 'Mon besoin ne figure pas dans les six pôles. Que faire ?',
+    answer:
+      'Écrivez sur WhatsApp au +229 01 53 53 20 05 ou utilisez l’assistant avec l’option « Je ne sais pas encore ». Nous vous dirons si votre demande entre dans les activités d’AHOTON SERVICES.',
+  },
+] as const
+
+export const SERVICE_OPTIONS = [
+  ...POLES.map((pole) => ({ id: pole.id as string, label: pole.name })),
+  { id: 'je_ne_sais_pas', label: 'Je ne sais pas encore' },
+] as const
+
+export type ServiceChoice = (typeof SERVICE_OPTIONS)[number]['id']
+
+export function getSiteUrl(): string {
+  const raw = (import.meta.env.VITE_SITE_URL as string | undefined)?.trim()
+  const url = raw && raw.length > 0 ? raw : SITE_URL_FALLBACK
+  return url.replace(/\/+$/, '')
+}
+
+export function findPole(id: string): Pole | undefined {
+  return POLES.find((pole) => pole.id === id)
+}
