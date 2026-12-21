@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 /**
  * Génère public/og-image.png (1200 × 630) sans dépendance npm supplémentaire.
- * Le rendu est confié à Chrome ou Edge en mode headless ; les polices et le
- * logo sont intégrés en data URI pour un rendu hors ligne fidèle.
+ * Le rendu est confié à Chrome ou Edge en mode headless ; les polices, le
+ * logo et la photo sont intégrés en data URI pour un rendu hors ligne fidèle.
  *
  * Usage : npm run og [-- chemin-de-sortie.png]
  * Variable facultative : CHROME_PATH=/chemin/vers/chrome
@@ -71,25 +71,20 @@ function findBrowser() {
 }
 
 function buildHtml() {
-  const anton = dataUri('node_modules/@fontsource/anton/files/anton-latin-400-normal.woff2', 'font/woff2')
+  const fraunces = dataUri(
+    'node_modules/@fontsource-variable/fraunces/files/fraunces-latin-wght-normal.woff2',
+    'font/woff2',
+  )
+  const frauncesItalic = dataUri(
+    'node_modules/@fontsource-variable/fraunces/files/fraunces-latin-wght-italic.woff2',
+    'font/woff2',
+  )
   const instrument = dataUri(
     'node_modules/@fontsource-variable/instrument-sans/files/instrument-sans-latin-wght-normal.woff2',
     'font/woff2',
   )
-  const mono = dataUri(
-    'node_modules/@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-500-normal.woff2',
-    'font/woff2',
-  )
   const logo = dataUri('public/ahoton-logo.webp', 'image/webp')
-
-  const poles = [
-    ['01', 'Rénovation & entretien'],
-    ['02', 'Froid & climatisation'],
-    ['03', 'BTP & immobilier'],
-    ['04', 'Transport & logistique'],
-    ['05', 'Santé & bureautique'],
-    ['06', 'Services & accompagnement'],
-  ]
+  const photo = dataUri('public/photos/hero-transport.jpg', 'image/jpeg')
 
   return `<!doctype html>
 <html lang="fr">
@@ -98,10 +93,17 @@ function buildHtml() {
 <title>AHOTON SERVICES — image de partage</title>
 <style>
   @font-face {
-    font-family: 'Anton';
-    src: url('${anton}') format('woff2');
-    font-weight: 400;
+    font-family: 'Fraunces';
+    src: url('${fraunces}') format('woff2');
+    font-weight: 100 900;
     font-style: normal;
+    font-display: block;
+  }
+  @font-face {
+    font-family: 'Fraunces';
+    src: url('${frauncesItalic}') format('woff2');
+    font-weight: 100 900;
+    font-style: italic;
     font-display: block;
   }
   @font-face {
@@ -111,42 +113,24 @@ function buildHtml() {
     font-style: normal;
     font-display: block;
   }
-  @font-face {
-    font-family: 'IBM Plex Mono';
-    src: url('${mono}') format('woff2');
-    font-weight: 500;
-    font-style: normal;
-    font-display: block;
-  }
   * { box-sizing: border-box; }
   html, body { margin: 0; width: ${WIDTH}px; height: ${HEIGHT}px; overflow: hidden; }
   body {
     font-family: 'Instrument Sans', sans-serif;
-    color: #071E33;
-    background: #FBF9F5;
+    color: #13222E;
+    background: #FBF8F2;
   }
   .canvas {
     position: relative;
     width: ${WIDTH}px;
     height: ${HEIGHT}px;
     display: grid;
-    grid-template-columns: 1fr 428px;
-    background-color: #FBF9F5;
-    background-image:
-      linear-gradient(rgba(0, 60, 112, 0.055) 1px, transparent 1px),
-      linear-gradient(90deg, rgba(0, 60, 112, 0.055) 1px, transparent 1px);
-    background-size: 36px 36px;
-  }
-  .ribbon {
-    position: absolute;
-    inset: 0 0 auto 0;
-    height: 12px;
-    background: #F96400;
-    z-index: 5;
+    grid-template-columns: 1fr 472px;
+    padding: 56px 56px 52px 64px;
+    gap: 48px;
+    background: #FBF8F2;
   }
   .left {
-    position: relative;
-    padding: 54px 44px 42px 64px;
     display: flex;
     flex-direction: column;
     min-width: 0;
@@ -154,173 +138,104 @@ function buildHtml() {
   .brand {
     display: flex;
     align-items: center;
-    gap: 18px;
+    gap: 16px;
   }
   .plaque {
-    width: 108px;
-    height: 82px;
-    padding: 8px;
+    height: 64px;
+    padding: 8px 12px;
     background: #ffffff;
-    border: 1px solid rgba(7, 30, 51, 0.16);
-    box-shadow: 5px 5px 0 0 rgba(0, 60, 112, 0.12);
+    border: 1px solid rgba(19, 34, 46, 0.1);
+    border-radius: 14px;
+    box-shadow: 0 12px 26px -18px rgba(19, 34, 46, 0.4);
     display: grid;
     place-items: center;
   }
-  .plaque img { width: 100%; height: 100%; object-fit: contain; }
+  .plaque img { height: 100%; width: auto; object-fit: contain; }
   .brand-copy .name {
-    font-family: 'Anton', sans-serif;
-    font-size: 26px;
-    line-height: 1;
-    letter-spacing: 0.035em;
+    font-size: 19px;
+    font-weight: 650;
+    letter-spacing: 0.08em;
   }
   .brand-copy .place {
-    margin-top: 8px;
-    font-family: 'IBM Plex Mono', monospace;
+    margin-top: 4px;
     font-size: 12px;
-    letter-spacing: 0.13em;
+    letter-spacing: 0.12em;
     text-transform: uppercase;
-    color: rgba(7, 30, 51, 0.66);
+    color: rgba(19, 34, 46, 0.55);
   }
   h1 {
-    margin: 28px 0 0;
-    font-family: 'Anton', sans-serif;
+    margin: 44px 0 0;
+    font-family: 'Fraunces', serif;
     font-weight: 400;
-    font-size: 97px;
-    line-height: 0.91;
-    letter-spacing: 0.004em;
-    text-transform: uppercase;
-    color: #003C70;
+    font-size: 86px;
+    line-height: 1.02;
+    letter-spacing: -0.025em;
+    color: #13222E;
   }
   h1 .line { display: block; white-space: nowrap; }
-  h1 .accent { color: #F96400; }
+  h1 em { font-style: italic; font-weight: 340; color: #0C3F66; }
   .baseline {
-    margin: 24px 0 0;
-    max-width: 600px;
-    font-size: 22px;
-    line-height: 1.38;
-    font-weight: 500;
-    color: rgba(7, 30, 51, 0.82);
+    margin: 26px 0 0;
+    max-width: 580px;
+    font-size: 21px;
+    line-height: 1.42;
+    color: rgba(19, 34, 46, 0.72);
   }
-  .baseline strong { color: #071E33; font-weight: 700; }
   .proof {
     margin-top: auto;
     display: flex;
     align-items: center;
-    gap: 12px;
-    font-family: 'IBM Plex Mono', monospace;
-    font-size: 13px;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-    color: #003C70;
+    gap: 10px;
   }
   .proof .pill {
-    padding: 8px 11px 7px;
-    border: 1px solid rgba(0, 60, 112, 0.32);
-    background: rgba(255, 255, 255, 0.72);
+    padding: 9px 15px;
+    border: 1px solid rgba(19, 34, 46, 0.12);
+    background: #F4EEE4;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 600;
+    color: #13222E;
   }
-  .proof .dot { width: 7px; height: 7px; border-radius: 999px; background: #F96400; }
-  .side {
+  .proof .dot { width: 7px; height: 7px; border-radius: 999px; background: #F26A1B; }
+  .right {
     position: relative;
+    border-radius: 32px;
     overflow: hidden;
-    background: #003C70;
-    color: #FBF9F5;
-    padding: 55px 40px 40px 44px;
-    display: flex;
-    flex-direction: column;
+    background: #F4EEE4;
+    box-shadow: 0 34px 80px -40px rgba(19, 34, 46, 0.55);
   }
-  .side::before {
+  .right img.photo {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+  .right::after {
     content: '';
     position: absolute;
     inset: 0;
-    background-image:
-      linear-gradient(rgba(251, 249, 245, 0.07) 1px, transparent 1px),
-      linear-gradient(90deg, rgba(251, 249, 245, 0.07) 1px, transparent 1px);
-    background-size: 36px 36px;
+    background: linear-gradient(to top, rgba(15, 34, 51, 0.6), transparent 46%);
   }
-  .thread {
+  .badge {
     position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    pointer-events: none;
-  }
-  .watermark {
-    position: absolute;
-    right: -18px;
-    bottom: -72px;
-    font-family: 'Anton', sans-serif;
-    font-size: 310px;
-    line-height: 1;
-    color: rgba(251, 249, 245, 0.055);
-    transform: rotate(-6deg);
-    letter-spacing: -0.02em;
-  }
-  .side-kicker {
-    position: relative;
-    display: flex;
+    left: 22px;
+    bottom: 22px;
+    z-index: 2;
+    display: inline-flex;
     align-items: center;
-    justify-content: space-between;
-    font-family: 'IBM Plex Mono', monospace;
-    font-size: 12px;
-    letter-spacing: 0.15em;
-    text-transform: uppercase;
-    color: #F96400;
-    padding-bottom: 15px;
-    border-bottom: 1px solid rgba(251, 249, 245, 0.24);
+    gap: 9px;
+    padding: 11px 16px;
+    border-radius: 999px;
+    background: rgba(251, 248, 242, 0.94);
+    font-size: 14px;
+    font-weight: 600;
+    color: #13222E;
   }
-  .side-kicker .count { color: rgba(251, 249, 245, 0.68); }
-  .pole-list {
-    position: relative;
-    list-style: none;
-    margin: 14px 0 0;
-    padding: 0;
-    display: flex;
-    flex-direction: column;
-  }
-  .pole-list li {
-    display: grid;
-    grid-template-columns: 38px 1fr;
-    align-items: baseline;
-    gap: 10px;
-    padding: 13px 0 12px;
-    border-bottom: 1px solid rgba(251, 249, 245, 0.17);
-  }
-  .pole-list .num {
-    font-family: 'IBM Plex Mono', monospace;
-    font-size: 13px;
-    color: #F96400;
-    letter-spacing: 0.05em;
-  }
-  .pole-list .label {
-    font-size: 22px;
-    line-height: 1.14;
-    font-weight: 650;
-    color: #FBF9F5;
-    letter-spacing: -0.01em;
-  }
-  .side-foot {
-    position: relative;
-    margin-top: auto;
-    padding-top: 18px;
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    font-family: 'IBM Plex Mono', monospace;
-    font-size: 12px;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
-    color: rgba(251, 249, 245, 0.78);
-  }
-  .side-foot .arrow {
-    color: #F96400;
-    font-size: 16px;
-    line-height: 1;
-  }
+  .badge .dot { width: 8px; height: 8px; border-radius: 999px; background: #F26A1B; }
 </style>
 </head>
 <body>
   <main class="canvas">
-    <div class="ribbon"></div>
     <section class="left">
       <div class="brand">
         <div class="plaque"><img src="${logo}" alt=""></div>
@@ -331,49 +246,27 @@ function buildHtml() {
       </div>
 
       <h1>
-        <span class="line">Six pôles.</span>
-        <span class="line">Un seul <span class="accent">fil.</span></span>
+        <span class="line">Six savoir-faire,</span>
+        <span class="line">un seul <em>interlocuteur.</em></span>
       </h1>
 
       <p class="baseline">
-        Décrivez votre besoin en <strong>cinq questions</strong>. L’assistant prépare un message
-        clair, prêt à envoyer sur <strong>WhatsApp</strong>.
+        Rénovation, froid, BTP, transport, santé, services : décrivez votre besoin et recevez un
+        message prêt à envoyer sur WhatsApp.
       </p>
 
       <div class="proof">
+        <span class="pill">6 pôles</span>
+        <span class="dot"></span>
         <span class="pill">5 questions</span>
         <span class="dot"></span>
         <span class="pill">1 message WhatsApp</span>
       </div>
     </section>
 
-    <aside class="side">
-      <svg class="thread" viewBox="0 0 428 630" fill="none" aria-hidden="true">
-        <path d="M 18 660 C 32 594, 4 548, 16 488 S 32 420, 16 360 S 4 292, 18 232 S 30 164, 16 108 S 8 42, 22 -20" stroke="#F96400" stroke-width="8" stroke-linecap="round"/>
-        <path d="M -12 612 C 64 590, 140 606, 214 584 S 336 570, 440 596" stroke="#2B86D1" stroke-width="5" stroke-linecap="round" opacity="0.6"/>
-        <circle cx="18" cy="232" r="9" fill="#FBF9F5"/>
-        <circle cx="18" cy="232" r="4.5" fill="#F96400"/>
-      </svg>
-      <div class="watermark" aria-hidden="true">06</div>
-
-      <div class="side-kicker">
-        <span>Les six pôles</span>
-        <span class="count">01 — 06</span>
-      </div>
-
-      <ol class="pole-list">
-        ${poles
-          .map(
-            ([number, label]) =>
-              `<li><span class="num">${number}</span><span class="label">${label}</span></li>`,
-          )
-          .join('\n        ')}
-      </ol>
-
-      <div class="side-foot">
-        <span class="arrow">→</span>
-        <span>Décrire mon projet</span>
-      </div>
+    <aside class="right">
+      <img class="photo" src="${photo}" alt="">
+      <span class="badge"><span class="dot"></span>Gbodjè, Abomey-Calavi</span>
     </aside>
   </main>
 </body>

@@ -49,7 +49,7 @@ describe('AssistantProvider', () => {
     vi.restoreAllMocks()
   })
 
-  it('parcourt les cinq questions, exige le consentement puis ouvre WhatsApp et enregistre une seule fois', async () => {
+  it('parcourt les cinq questions par chips, exige le consentement puis ouvre WhatsApp et enregistre une seule fois', async () => {
     const user = userEvent.setup()
     const writeText = vi.spyOn(navigator.clipboard, 'writeText').mockResolvedValue(undefined)
     renderAssistant()
@@ -60,8 +60,7 @@ describe('AssistantProvider', () => {
       within(dialog).getByRole('heading', { name: 'Quel service vous intéresse ?' }),
     ).toBeInTheDocument()
 
-    await user.click(within(dialog).getByText('Rénovation & entretien'))
-    await user.click(within(dialog).getByRole('button', { name: /Continuer/ }))
+    await user.click(within(dialog).getByRole('button', { name: 'Rénovation & entretien' }))
     expect(
       within(dialog).getByRole('heading', { name: 'Dites-nous en une phrase ce qu’il vous faut.' }),
     ).toBeInTheDocument()
@@ -75,14 +74,10 @@ describe('AssistantProvider', () => {
       within(dialog).getByRole('heading', { name: 'Où se trouve le projet ?' }),
     ).toBeInTheDocument()
 
-    await user.click(within(dialog).getByText('Cotonou', { selector: 'label' }))
-    await user.click(within(dialog).getByRole('button', { name: /Continuer/ }))
-    expect(
-      within(dialog).getByRole('heading', { name: 'Pour quand ?' }),
-    ).toBeInTheDocument()
+    await user.click(within(dialog).getByRole('button', { name: 'Cotonou' }))
+    expect(within(dialog).getByRole('heading', { name: 'Pour quand ?' })).toBeInTheDocument()
 
-    await user.click(within(dialog).getByText('Sous 2 semaines', { selector: 'label' }))
-    await user.click(within(dialog).getByRole('button', { name: /Continuer/ }))
+    await user.click(within(dialog).getByRole('button', { name: 'Sous 2 semaines' }))
     expect(
       within(dialog).getByRole('heading', { name: 'Comment vous joindre ?' }),
     ).toBeInTheDocument()
@@ -94,8 +89,8 @@ describe('AssistantProvider', () => {
     expect(
       within(dialog).getByRole('heading', { name: 'Vérifiez votre demande' }),
     ).toBeInTheDocument()
-    expect(within(dialog).getByText('Rénovation & entretien')).toBeInTheDocument()
-    expect(within(dialog).getByText('+2290153532005')).toBeInTheDocument()
+    expect(within(dialog).getAllByText('Rénovation & entretien').length).toBeGreaterThan(0)
+    expect(within(dialog).getAllByText('+2290153532005').length).toBeGreaterThan(0)
 
     await user.click(within(dialog).getByRole('button', { name: /Continuer sur WhatsApp/ }))
     expect(openMock).not.toHaveBeenCalled()
@@ -152,7 +147,7 @@ describe('AssistantProvider', () => {
     expect(await within(dialog).findByText('Résumé copié.')).toBeInTheDocument()
   })
 
-  it('présélectionne un pôle, valide les réponses et permet de revenir en arrière', async () => {
+  it('présélectionne un pôle, valide la description et permet de revenir en arrière', async () => {
     const user = userEvent.setup()
     renderAssistant('btp')
 
@@ -172,7 +167,37 @@ describe('AssistantProvider', () => {
     expect(
       within(dialog).getByRole('heading', { name: 'Quel service vous intéresse ?' }),
     ).toBeInTheDocument()
-    expect(within(dialog).getByRole('radio', { name: 'BTP & immobilier' })).toBeChecked()
+    expect(
+      within(dialog).getByRole('button', { name: 'BTP & immobilier' }),
+    ).toHaveAttribute('aria-pressed', 'true')
+  })
+
+  it('affiche un champ complémentaire pour le lieu « Autre » et le valide', async () => {
+    const user = userEvent.setup()
+    renderAssistant()
+
+    await user.click(screen.getByRole('button', { name: 'Ouvrir l’assistant' }))
+    const dialog = await screen.findByRole('dialog')
+
+    await user.click(within(dialog).getByRole('button', { name: 'BTP & immobilier' }))
+    await user.type(within(dialog).getByLabelText('Votre besoin'), 'Construire un mur de clôture.')
+    await user.click(within(dialog).getByRole('button', { name: /Continuer/ }))
+
+    await user.click(within(dialog).getByRole('button', { name: 'Autre' }))
+    const other = within(dialog).getByLabelText('Ville ou quartier')
+    expect(within(dialog).getByRole('button', { name: 'Autre' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    )
+
+    await user.click(within(dialog).getByRole('button', { name: /Continuer/ }))
+    expect(within(dialog).getByRole('alert')).toHaveTextContent(
+      'Indiquez la ville ou le quartier (2 caractères minimum).',
+    )
+
+    await user.type(other, 'Porto-Novo')
+    await user.click(within(dialog).getByRole('button', { name: /Continuer/ }))
+    expect(within(dialog).getByRole('heading', { name: 'Pour quand ?' })).toBeInTheDocument()
   })
 
   it('ferme l’assistant et rend le focus au bouton d’origine', async () => {

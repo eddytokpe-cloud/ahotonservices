@@ -54,7 +54,7 @@ function MentionsLegalesPage() {
           exploitée en exploitation directe, immatriculée au Registre du commerce et du crédit
           mobilier sous le numéro <strong>{LEGAL.rccm}</strong>.
         </p>
-        <dl className="grid gap-x-6 gap-y-3 rounded-sm border border-ink/15 bg-paper/70 p-4 sm:grid-cols-[10.5rem_minmax(0,1fr)] sm:p-5">
+        <dl className="grid gap-x-6 gap-y-3 rounded-2xl border border-ink/10 bg-paper/70 p-4 sm:grid-cols-[10.5rem_minmax(0,1fr)] sm:p-5">
           {IDENTITY_ROWS.map((row) => (
             <div key={row.label} className="contents">
               <dt className="type-label pt-0.5 text-ink/60">{row.label}</dt>
@@ -73,7 +73,7 @@ function MentionsLegalesPage() {
           Les activités inscrites au Registre du commerce et du crédit mobilier sont les
           suivantes :
         </p>
-        <ul className="grid gap-x-8 gap-y-2 rounded-sm border border-ink/15 bg-paper/70 p-4 sm:grid-cols-2 sm:p-5">
+        <ul className="grid gap-x-8 gap-y-2 rounded-2xl border border-ink/10 bg-paper/70 p-4 sm:grid-cols-2 sm:p-5">
           {RCCM_ACTIVITIES.map((activity) => (
             <li key={activity} className="flex gap-2.5 text-[0.925rem] leading-snug text-ink/85">
               <span className="mt-[0.55em] size-1.5 shrink-0 rounded-full bg-orange" aria-hidden="true" />
@@ -98,7 +98,7 @@ function MentionsLegalesPage() {
 
       <LegalSection id="propriete-intellectuelle" number="04" title="Propriété intellectuelle">
         <p>
-          L’ensemble des contenus de ce site — textes, illustrations, plans, logo, mise en page
+          L’ensemble des contenus de ce site — textes, photographies, visuels, logo, mise en page
           et code — est protégé par le droit de la propriété intellectuelle. Toute reproduction
           ou réutilisation, totale ou partielle, sans autorisation écrite préalable d’AHOTON
           SERVICES est interdite.

@@ -33,7 +33,7 @@ function AccordionTrigger({
       <AccordionPrimitive.Trigger
         data-slot="accordion-trigger"
         className={cn(
-          "group flex min-h-14 flex-1 items-start justify-between gap-5 rounded-sm py-5 text-left text-[1.0625rem] leading-snug font-semibold text-ink transition-colors outline-none hover:text-navy focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy disabled:pointer-events-none disabled:opacity-50",
+          "group flex min-h-14 flex-1 items-center justify-between gap-5 py-5 text-left font-display text-[1.2rem] leading-snug font-medium text-ink transition-colors outline-none hover:text-navy focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy disabled:pointer-events-none disabled:opacity-50 sm:text-[1.3rem]",
           className,
         )}
         {...props}
@@ -41,7 +41,7 @@ function AccordionTrigger({
         <span>{children}</span>
         <span
           aria-hidden="true"
-          className="mt-0.5 grid size-7 shrink-0 place-items-center border border-ink/20 bg-ivory text-navy transition-transform duration-200 group-data-[state=open]:rotate-45 group-data-[state=open]:border-navy"
+          className="grid size-8 shrink-0 place-items-center rounded-full border border-ink/15 bg-ivory text-navy transition-all duration-200 group-data-[state=open]:rotate-45 group-data-[state=open]:border-navy group-data-[state=open]:bg-navy group-data-[state=open]:text-white"
         >
           <PlusIcon className="size-4" />
         </span>

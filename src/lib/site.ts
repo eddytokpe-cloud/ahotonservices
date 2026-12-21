@@ -59,7 +59,8 @@ export type Pole = {
   shortName: string
   tagline: string
   activities: readonly string[]
-  illustrationAlt: string
+  image: string
+  imageAlt: string
 }
 
 export const POLES: readonly Pole[] = [
@@ -75,8 +76,8 @@ export const POLES: readonly Pole[] = [
       'Entretien et nettoyage',
       'Vente de produits d’entretien',
     ],
-    illustrationAlt:
-      'Illustration bleu et orange : un fauteuil de salon, un rouleau de peinture et une raclette de vitrier.',
+    image: '/photos/pole-renovation.jpg',
+    imageAlt: 'Artisan tapissier retapissant un canapé en tissu dans son atelier.',
   },
   {
     id: 'froid',
@@ -89,8 +90,8 @@ export const POLES: readonly Pole[] = [
       'Maintenance informatique et réseaux',
       'Matériels électriques',
     ],
-    illustrationAlt:
-      'Illustration bleu et orange : un climatiseur mural, des flux d’air, un boîtier réseau et un éclair électrique.',
+    image: '/photos/pole-froid.jpg',
+    imageAlt: 'Technicien réparant une unité de climatisation fixée sur un mur.',
   },
   {
     id: 'btp',
@@ -99,8 +100,8 @@ export const POLES: readonly Pole[] = [
     shortName: 'BTP',
     tagline: 'BTP, immobilier et quincaillerie.',
     activities: ['BTP', 'Immobilier', 'Quincaillerie'],
-    illustrationAlt:
-      'Illustration bleu et orange : une maison en construction, une grue, une brique, une clé et un écrou de quincaillerie.',
+    image: '/photos/pole-btp.jpg',
+    imageAlt: 'Maison en brique en cours de construction, avec échafaudages et matériaux.',
   },
   {
     id: 'transport',
@@ -114,8 +115,8 @@ export const POLES: readonly Pole[] = [
       'Livraison de colis et courriers',
       'Manutention',
     ],
-    illustrationAlt:
-      'Illustration bleu et orange : un utilitaire de livraison, un colis, une lettre et un diable de manutention.',
+    image: '/photos/pole-transport.jpg',
+    imageAlt: 'Camion chargé de marchandises et de colis, prêt au départ.',
   },
   {
     id: 'sante',
@@ -130,8 +131,8 @@ export const POLES: readonly Pole[] = [
       'Fournitures de bureau',
       'Consommables et matériels informatiques',
     ],
-    illustrationAlt:
-      'Illustration bleu et orange : une trousse médicale à croix, un ordinateur portable, une rame de papier et un stylo.',
+    image: '/photos/pole-sante.jpg',
+    imageAlt: 'Infirmière organisant des consommables médicaux sur des étagères.',
   },
   {
     id: 'services',
@@ -147,8 +148,8 @@ export const POLES: readonly Pole[] = [
       'Produits agricoles',
       'Gardiennage',
     ],
-    illustrationAlt:
-      'Illustration bleu et orange : une toque, un patron de couture, un cloche de traiteur, un épi de maïs et un bouclier.',
+    image: '/photos/pole-services.jpg',
+    imageAlt: 'Trois tailleurs cousant à la machine dans un atelier.',
   },
 ] as const
 

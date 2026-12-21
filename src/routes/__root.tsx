@@ -1,5 +1,6 @@
 import { HeadContent, Link, Scripts, createRootRoute } from '@tanstack/react-router'
-import '@fontsource/anton/latin-400.css'
+import '@fontsource-variable/fraunces/index.css'
+import '@fontsource-variable/fraunces/wght-italic.css'
 import '@fontsource-variable/instrument-sans/index.css'
 import '@fontsource/ibm-plex-mono/latin-500.css'
 import appCss from '../styles.css?url'
@@ -12,15 +13,15 @@ export const Route = createRootRoute({
       { charSet: 'utf-8' },
       { name: 'viewport', content: 'width=device-width, initial-scale=1' },
       { name: 'color-scheme', content: 'light' },
-      { name: 'theme-color', content: '#fbf9f5' },
+      { name: 'theme-color', content: '#fbf8f2' },
       { name: 'application-name', content: 'AHOTON SERVICES' },
       {
-        title: 'AHOTON SERVICES — Six pôles, un seul fil à Gbodjè, Abomey-Calavi',
+        title: 'AHOTON SERVICES — Six pôles de services à Abomey-Calavi',
       },
       {
         name: 'description',
         content:
-          'Six pôles à Gbodjè, Abomey-Calavi : rénovation, froid, BTP, transport, santé, services. Cinq questions, un message prêt pour WhatsApp.',
+          'Six pôles à Gbodjè, Abomey-Calavi : rénovation, froid, BTP, transport, santé, services. Décrivez votre besoin, recevez un message prêt pour WhatsApp.',
       },
     ],
     links: [
@@ -49,19 +50,19 @@ function RootDocument({ children }: { children: React.ReactNode }) {
 
 function NotFound() {
   return (
-    <div className="flex min-h-dvh flex-col items-center justify-center bg-blueprint px-5 py-16 text-center">
+    <div className="flex min-h-dvh flex-col items-center justify-center bg-paper px-5 py-16 text-center">
       <span className="logo-plaque h-12">
         <img src="/ahoton-logo.webp" alt="AHOTON SERVICES" />
       </span>
-      <p className="type-kicker mt-8 text-ink/65">Erreur 404</p>
-      <h1 className="display mt-3 max-w-2xl text-[clamp(2.7rem,7.5vw,5rem)] leading-[0.95] text-ink">
-        Ce fil ne mène nulle part.
+      <p className="type-kicker mt-8 text-orange-deep">Erreur 404</p>
+      <h1 className="display mt-3 max-w-2xl text-[clamp(2.5rem,7vw,4.5rem)] text-ink">
+        Cette page est <em className="text-navy">introuvable.</em>
       </h1>
-      <p className="mt-4 max-w-md text-[1.0125rem] leading-relaxed text-ink/75">
-        La page demandée n’existe pas ou a été déplacée. Revenez à l’accueil pour reprendre le
-        fil.
+      <p className="mt-4 max-w-md text-[1.0625rem] leading-relaxed text-ink/70">
+        La page demandée n’existe pas ou a été déplacée. Revenez à l’accueil pour poursuivre votre
+        visite.
       </p>
-      <Link to="/" className={cn(buttonVariants({ size: 'lg' }), 'mt-7')}>
+      <Link to="/" className={cn(buttonVariants({ size: 'lg' }), 'mt-7 rounded-full px-7')}>
         Retour à l’accueil
       </Link>
     </div>

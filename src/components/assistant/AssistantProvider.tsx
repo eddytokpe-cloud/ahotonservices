@@ -1,6 +1,11 @@
 import * as React from 'react'
-import { m, useReducedMotion } from 'motion/react'
-import { ArrowLeftIcon, ArrowRightIcon, CheckIcon, CopyIcon, ExternalLinkIcon, XIcon } from 'lucide-react'
+import {
+  ArrowLeftIcon,
+  ArrowRightIcon,
+  CopyIcon,
+  ExternalLinkIcon,
+  XIcon,
+} from 'lucide-react'
 import {
   buildWhatsAppMessage,
   buildWhatsAppUrl,
@@ -17,12 +22,10 @@ import {
 import { SERVICE_OPTIONS } from '#/lib/site'
 import { saveLead } from '#/server/leads'
 import { cn } from '@/lib/utils'
-import { ChevronGlyph } from '#/components/illustrations'
 import { Button, buttonVariants } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
-import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group'
 import {
   Sheet,
   SheetClose,
@@ -68,6 +71,14 @@ const STEP_QUESTIONS = [
   'Comment vous joindre ?',
 ] as const
 
+const STEP_HELPERS = [
+  'Sélectionnez le pôle le plus proche de votre besoin.',
+  'Une phrase concrète suffit. Vous pourrez la relire avant l’envoi.',
+  'Indiquez où se déroule le projet.',
+  'Donnez une idée de votre échéance.',
+  'Ces deux informations servent à vous répondre sur WhatsApp.',
+] as const
+
 const RECAP_TITLE = 'Vérifiez votre demande'
 
 type AssistantContextValue = {
@@ -76,7 +87,6 @@ type AssistantContextValue = {
   setDraft: React.Dispatch<React.SetStateAction<AssistantDraft>>
   open: (options?: { serviceId?: ServiceId; trigger?: HTMLElement | null }) => void
   close: () => void
-  originRect: DOMRect | null
   triggerRef: React.MutableRefObject<HTMLElement | null>
 }
 
@@ -90,19 +100,9 @@ export function useAssistant(): AssistantContextValue {
   return ctx
 }
 
-function safeRect(element: HTMLElement | null): DOMRect | null {
-  if (!element) return null
-  try {
-    return element.getBoundingClientRect()
-  } catch {
-    return null
-  }
-}
-
 export function AssistantProvider({ children }: { children: React.ReactNode }) {
   const [isOpen, setIsOpen] = React.useState(false)
   const [draft, setDraft] = React.useState<AssistantDraft>(EMPTY_DRAFT)
-  const [originRect, setOriginRect] = React.useState<DOMRect | null>(null)
   const triggerRef = React.useRef<HTMLElement | null>(null)
 
   const open = React.useCallback(
@@ -113,7 +113,6 @@ export function AssistantProvider({ children }: { children: React.ReactNode }) {
           ? document.activeElement
           : null)
       triggerRef.current = trigger
-      setOriginRect(safeRect(trigger))
       setDraft((prev) => {
         const next: AssistantDraft = {
           ...prev,
@@ -133,8 +132,8 @@ export function AssistantProvider({ children }: { children: React.ReactNode }) {
   const close = React.useCallback(() => setIsOpen(false), [])
 
   const value = React.useMemo<AssistantContextValue>(
-    () => ({ isOpen, draft, setDraft, open, close, originRect, triggerRef }),
-    [isOpen, draft, open, close, originRect],
+    () => ({ isOpen, draft, setDraft, open, close, triggerRef }),
+    [isOpen, draft, open, close],
   )
 
   return (
@@ -170,9 +169,35 @@ async function copyToClipboard(text: string): Promise<boolean> {
   }
 }
 
+function BotBubble({
+  children,
+  className,
+}: {
+  children: React.ReactNode
+  className?: string
+}) {
+  return (
+    <div
+      className={cn(
+        'max-w-[92%] rounded-[1.25rem] rounded-bl-md border border-ink/8 bg-white px-4 py-3.5 text-ink shadow-[0_12px_28px_-22px_rgba(19,34,46,0.5)]',
+        className,
+      )}
+    >
+      {children}
+    </div>
+  )
+}
+
+function UserBubble({ children }: { children: React.ReactNode }) {
+  return (
+    <div className="ml-auto max-w-[85%] rounded-[1.25rem] rounded-br-md bg-navy px-4 py-2.5 text-[0.9rem] leading-relaxed break-words whitespace-pre-line text-white shadow-[0_12px_26px_-18px_rgba(12,63,102,0.9)]">
+      {children}
+    </div>
+  )
+}
+
 function AssistantPanel() {
-  const { isOpen, draft, setDraft, close, originRect, triggerRef } = useAssistant()
-  const reduceMotion = useReducedMotion()
+  const { isOpen, draft, setDraft, close, triggerRef } = useAssistant()
   const [errors, setErrors] = React.useState<Record<string, string>>({})
   const [sent, setSent] = React.useState(false)
   const [whatsappUrl, setWhatsappUrl] = React.useState('')
@@ -181,58 +206,16 @@ function AssistantPanel() {
   const [focusTick, setFocusTick] = React.useState(0)
   const headingRef = React.useRef<HTMLHeadingElement>(null)
   const scrollRef = React.useRef<HTMLDivElement>(null)
-  const morphRef = React.useRef<HTMLDivElement>(null)
   const saveStartedRef = React.useRef(false)
 
   const step = draft.step
-  const progress = Math.min(100, Math.round(((step + 1) / 6) * 100))
-  const counterLabel = step >= 5 ? 'Récapitulatif' : `Étape ${step + 1} sur 5`
+  const progress = sent ? 100 : Math.min(100, Math.round(((step + 1) / 6) * 100))
+  const counterLabel = sent
+    ? 'Demande prête'
+    : step >= 5
+      ? 'Récapitulatif'
+      : `Étape ${step + 1} sur 5`
 
-  // Morphing : la feuille part du bouton d'origine et grandit jusqu'au panneau.
-  React.useLayoutEffect(() => {
-    if (!isOpen) return
-    const layer = morphRef.current
-    const button = triggerRef.current
-    if (!layer || !button || !originRect) return
-    if (typeof layer.animate !== 'function') return
-    const prefersReduced =
-      typeof window !== 'undefined' &&
-      typeof window.matchMedia === 'function' &&
-      window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    if (prefersReduced || reduceMotion) return
-
-    const panel = layer.getBoundingClientRect()
-    if (!panel.width || !panel.height) return
-    const start = safeRect(button)
-    if (!start) return
-
-    const translateX = start.left - panel.left
-    const translateY = start.top - panel.top
-    const scaleX = Math.max(start.width / panel.width, 0.04)
-    const scaleY = Math.max(start.height / panel.height, 0.04)
-
-    const animation = layer.animate(
-      [
-        {
-          transformOrigin: 'top left',
-          transform: `translate(${translateX}px, ${translateY}px) scale(${scaleX}, ${scaleY})`,
-          borderRadius: '10px',
-          opacity: 0.6,
-        },
-        {
-          transformOrigin: 'top left',
-          transform: 'translate(0px, 0px) scale(1, 1)',
-          borderRadius: '0px',
-          opacity: 1,
-        },
-      ],
-      { duration: 460, easing: 'cubic-bezier(0.16, 1, 0.3, 1)' },
-    )
-    return () => animation.cancel()
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isOpen, originRect])
-
-  // Annonce le début du parcours à l'ouverture ou à la reprise.
   React.useEffect(() => {
     if (!isOpen) {
       setCopyNotice('')
@@ -249,12 +232,32 @@ function AssistantPanel() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isOpen])
 
-  // Après une navigation explicite, le focus va sur la nouvelle question.
   React.useEffect(() => {
     if (focusTick === 0) return
     headingRef.current?.focus({ preventScroll: true })
-    scrollRef.current?.scrollTo({ top: 0 })
-  }, [focusTick, step])
+    const area = scrollRef.current
+    if (area) {
+      try {
+        area.scrollTo({ top: area.scrollHeight, behavior: 'smooth' })
+      } catch {
+        area.scrollTop = area.scrollHeight
+      }
+    }
+  }, [focusTick, step, sent])
+
+  React.useEffect(() => {
+    if (!isOpen) return
+    const area = scrollRef.current
+    if (area) area.scrollTop = area.scrollHeight
+  }, [isOpen])
+
+  React.useEffect(() => {
+    if (!isOpen || step !== 2 || draft.locationChoice !== 'Autre') return
+    const timer = window.setTimeout(() => {
+      document.getElementById('assistant-location-other')?.focus()
+    }, 30)
+    return () => window.clearTimeout(timer)
+  }, [isOpen, step, draft.locationChoice])
 
   const update = React.useCallback(
     (patch: Partial<AssistantDraft>) => {
@@ -296,10 +299,32 @@ function AssistantPanel() {
     return parsed.success ? parsed.data : null
   }
 
+  function selectService(value: ServiceId) {
+    update({ serviceId: value })
+    clearError('serviceId')
+    goTo(1, `Étape 2 sur 5 : ${STEP_QUESTIONS[1]}`)
+  }
+
+  function selectLocation(value: LocationChoice) {
+    update({ locationChoice: value })
+    clearError('location')
+    clearError('locationOther')
+    if (value === 'Autre') {
+      setAnnouncement('Précisez la ville ou le quartier, puis continuez.')
+      return
+    }
+    goTo(3, `Étape 4 sur 5 : ${STEP_QUESTIONS[3]}`)
+  }
+
+  function selectDeadline(value: DeadlineId) {
+    update({ deadline: value })
+    clearError('deadline')
+    goTo(4, `Étape 5 sur 5 : ${STEP_QUESTIONS[4]}`)
+  }
+
   function handleNext() {
     if (step === 0) {
       if (!draft.serviceId) {
-        setErrors({ serviceId: 'Choisissez un service pour continuer.' })
         setAnnouncement('Choisissez un service pour continuer.')
         return
       }
@@ -435,7 +460,6 @@ function AssistantPanel() {
       'WhatsApp s’ouvre avec votre résumé. Envoyez le message dans WhatsApp pour joindre AHOTON SERVICES.',
     )
 
-    // Ouvre WhatsApp immédiatement, sans attendre l'enregistrement.
     try {
       window.open(url, '_blank', 'noopener,noreferrer')
     } catch {
@@ -468,7 +492,9 @@ function AssistantPanel() {
       return
     }
     const ok = await copyToClipboard(buildWhatsAppMessage(lead))
-    setCopyNotice(ok ? 'Résumé copié.' : 'Copie impossible. Sélectionnez le résumé pour le copier manuellement.')
+    setCopyNotice(
+      ok ? 'Résumé copié.' : 'Copie impossible. Sélectionnez le résumé pour le copier manuellement.',
+    )
   }
 
   function handleReset() {
@@ -496,6 +522,11 @@ function AssistantPanel() {
     : step >= 5
       ? RECAP_TITLE
       : STEP_QUESTIONS[step]
+  const helperText = sent ? null : step >= 5 ? null : STEP_HELPERS[step]
+
+  const showNext =
+    step === 1 || step === 4 || (step === 2 && draft.locationChoice === 'Autre')
+  const currentLead = sent ? buildLead() : null
 
   return (
     <Sheet
@@ -508,246 +539,483 @@ function AssistantPanel() {
         side="right"
         showCloseButton={false}
         aria-describedby="assistant-sheet-description"
-        className="inset-0 h-[100dvh] w-full max-w-none gap-0 border-0 bg-transparent p-0 shadow-none data-[state=closed]:animate-none data-[state=open]:animate-none sm:inset-y-0 sm:right-0 sm:left-auto sm:h-full sm:w-[min(600px,94vw)] sm:border-0"
+        className="inset-0 h-[100dvh] w-full max-w-none gap-0 overflow-hidden rounded-none border-0 bg-ivory p-0 shadow-[0_24px_80px_-24px_rgba(15,34,51,0.45)] sm:inset-auto sm:right-6 sm:bottom-6 sm:h-[min(740px,calc(100dvh-3rem))] sm:w-[440px] sm:rounded-[22px] sm:border sm:border-ink/10"
         onCloseAutoFocus={(event) => {
           event.preventDefault()
           const trigger = triggerRef.current
           if (trigger && document.contains(trigger)) trigger.focus()
         }}
       >
-        <div className="relative flex h-full min-h-0 flex-col">
+        <header className="flex shrink-0 items-center gap-3 border-b border-ink/8 bg-ivory px-4 py-3.5 sm:px-5">
+          <span className="inline-flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-full border border-ink/10 bg-white p-1.5">
+            <img src="/ahoton-logo.webp" alt="" className="h-full w-full object-contain" />
+          </span>
+          <div className="min-w-0 flex-1">
+            <SheetTitle className="font-display text-[1.05rem] leading-tight font-medium text-ink">
+              Assistant AHOTON SERVICES
+            </SheetTitle>
+            <SheetDescription
+              id="assistant-sheet-description"
+              className="mt-0.5 flex items-center gap-1.5 text-[0.75rem] leading-tight text-ink/55"
+            >
+              <span className="inline-block size-2 rounded-full bg-emerald-500" aria-hidden="true" />
+              En ligne · assistant guidé
+            </SheetDescription>
+          </div>
+          <SheetClose asChild>
+            <button
+              type="button"
+              aria-label="Fermer l’assistant"
+              className="inline-flex size-10 shrink-0 items-center justify-center rounded-full text-ink/55 transition-colors hover:bg-paper hover:text-ink"
+            >
+              <XIcon className="size-5" aria-hidden="true" />
+            </button>
+          </SheetClose>
+        </header>
+
+        <div
+          className="h-1 w-full shrink-0 bg-ink/8"
+          role="progressbar"
+          aria-label="Progression dans l’assistant"
+          aria-valuemin={1}
+          aria-valuemax={6}
+          aria-valuenow={sent ? 6 : Math.min(6, step + 1)}
+          aria-valuetext={counterLabel}
+        >
           <div
-            ref={morphRef}
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-0 border-l border-ink/15 bg-ivory shadow-[-28px_0_70px_-36px_rgba(7,30,51,0.55)]"
+            className="h-full rounded-r-full bg-orange transition-[width] duration-300"
+            style={{ width: `${progress}%` }}
           />
+        </div>
 
-          <m.div
-            initial={reduceMotion ? false : { opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.28, delay: reduceMotion ? 0 : 0.12, ease: [0.16, 1, 0.3, 1] }}
-            className="relative flex h-full min-h-0 flex-col bg-ivory"
-          >
-            <header className="flex items-start justify-between gap-3 px-5 pt-5 pb-4 sm:px-8 sm:pt-6">
-              <div className="flex items-start gap-3">
-                <span className="mt-0.5 inline-flex size-10 shrink-0 items-center justify-center border border-ink/15 bg-white">
-                  <ChevronGlyph className="h-6 w-7" />
-                </span>
-                <div>
-                  <SheetTitle className="font-display text-[1.55rem] leading-none tracking-[0.01em] text-ink uppercase">
-                    Décrire mon projet
-                  </SheetTitle>
-                  <SheetDescription id="assistant-sheet-description" className="mt-1 text-sm text-muted-foreground">
-                    Cinq questions, puis un message prêt pour WhatsApp.
-                  </SheetDescription>
-                </div>
-              </div>
-              <div className="flex items-center gap-1">
-                <span className="type-label hidden pt-2 text-ink/70 sm:inline" aria-hidden="true">
-                  {counterLabel}
-                </span>
-                <SheetClose asChild>
-                  <button
-                    type="button"
-                    className="-mr-2 inline-flex size-11 shrink-0 items-center justify-center rounded-sm text-ink/70 transition-colors hover:bg-paper hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy"
-                  >
-                    <XIcon className="size-5" aria-hidden="true" />
-                    <span className="sr-only">Fermer l’assistant</span>
-                  </button>
-                </SheetClose>
-              </div>
-            </header>
+        <div
+          ref={scrollRef}
+          className="assistant-scroll min-h-0 flex-1 overflow-y-auto bg-paper/50 px-4 py-5 sm:px-5"
+        >
+          <div className="flex flex-col gap-3">
+            <BotBubble>
+              <p className="text-[0.875rem] leading-relaxed text-ink/70">
+                Bonjour. Répondez à quelques questions : je prépare un résumé prêt à envoyer sur
+                WhatsApp.
+              </p>
+            </BotBubble>
 
-            <div className="px-5 sm:px-8">
-              <div className="flex items-center justify-between gap-3">
-                <span className="type-label text-navy sm:hidden" aria-hidden="true">
-                  {counterLabel}
-                </span>
-              </div>
-              <div
-                className="mt-2 h-[3px] w-full overflow-hidden bg-ink/10"
-                role="progressbar"
-                aria-label="Progression dans l’assistant"
-                aria-valuemin={1}
-                aria-valuemax={6}
-                aria-valuenow={Math.min(6, step + 1)}
-                aria-valuetext={counterLabel}
-              >
-                <div
-                  className="h-full bg-orange transition-[width] duration-300"
-                  style={{ width: `${progress}%` }}
-                />
-              </div>
-            </div>
+            {(step > 0 || sent) && draft.serviceId && (
+              <UserBubble>{selectedServiceLabel}</UserBubble>
+            )}
+            {(step > 1 || sent) && draft.description && (
+              <UserBubble>{draft.description}</UserBubble>
+            )}
+            {(step > 2 || sent) && draft.locationChoice && (
+              <UserBubble>{locationValue}</UserBubble>
+            )}
+            {(step > 3 || sent) && draft.deadline && (
+              <UserBubble>{deadlineLabel}</UserBubble>
+            )}
+            {(step > 4 || sent) && draft.firstName.trim() && (
+              <UserBubble>
+                {draft.firstName.trim()}
+                {'\n'}
+                {draft.phone}
+              </UserBubble>
+            )}
 
-            <div ref={scrollRef} className="assistant-scroll min-h-0 flex-1 overflow-y-auto px-5 py-6 sm:px-8 sm:py-7">
+            <BotBubble>
               <h2
                 ref={headingRef}
                 tabIndex={-1}
-                className="display text-balance text-[1.75rem] text-ink outline-none sm:text-[2rem]"
+                className="font-display text-[1.32rem] leading-[1.15] font-medium text-balance text-ink outline-none"
               >
                 {headingText}
               </h2>
-
-              <m.div
-                key={sent ? 'sent' : `step-${step}`}
-                initial={reduceMotion ? false : { opacity: 0, y: 8 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.24, ease: [0.16, 1, 0.3, 1] }}
-                className="mt-5"
-              >
-                {sent ? (
-                  <SentView
-                    whatsappUrl={whatsappUrl}
-                    summary={buildLead() ? buildWhatsAppMessage(buildLead() as PublicLead) : ''}
-                    copyNotice={copyNotice}
-                  />
-                ) : step === 0 ? (
-                  <ServiceStep
-                    value={draft.serviceId}
-                    error={errors.serviceId}
-                    onChange={(value) => {
-                      update({ serviceId: value })
-                      clearError('serviceId')
-                    }}
-                  />
-                ) : step === 1 ? (
-                  <DescriptionStep
-                    value={draft.description}
-                    error={errors.description}
-                    onChange={(value) => {
-                      update({ description: value })
-                      clearError('description')
-                    }}
-                  />
-                ) : step === 2 ? (
-                  <LocationStep
-                    choice={draft.locationChoice}
-                    other={draft.locationOther}
-                    error={errors.location}
-                    otherError={errors.locationOther}
-                    onChoice={(value) => {
-                      update({ locationChoice: value })
-                      clearError('location')
-                      clearError('locationOther')
-                    }}
-                    onOther={(value) => {
-                      update({ locationOther: value })
-                      clearError('locationOther')
-                    }}
-                  />
-                ) : step === 3 ? (
-                  <DeadlineStep
-                    value={draft.deadline}
-                    error={errors.deadline}
-                    onChange={(value) => {
-                      update({ deadline: value })
-                      clearError('deadline')
-                    }}
-                  />
-                ) : step === 4 ? (
-                  <ContactStep
-                    firstName={draft.firstName}
-                    phone={draft.phone}
-                    website={draft.website}
-                    errors={errors}
-                    onFirstName={(value) => {
-                      update({ firstName: value })
-                      clearError('firstName')
-                    }}
-                    onPhone={(value) => {
-                      update({ phone: value })
-                      clearError('phone')
-                    }}
-                    onWebsite={(value) => update({ website: value })}
-                  />
-                ) : (
-                  <RecapView
-                    service={selectedServiceLabel}
-                    description={draft.description}
-                    location={locationValue}
-                    deadline={deadlineLabel}
-                    firstName={draft.firstName}
-                    phone={draft.phone}
-                    consent={draft.consent}
-                    consentError={errors.consent}
-                    globalError={errors.global}
-                    copyNotice={copyNotice}
-                    onModify={handleModify}
-                    onConsent={handleConsentChange}
-                  />
-                )}
-              </m.div>
-            </div>
-
-            <footer className="border-t border-ink/15 bg-ivory px-5 py-4 pb-[max(1rem,env(safe-area-inset-bottom))] sm:px-8">
-              {sent ? (
-                <div className="flex flex-col gap-2">
-                  <div className="flex flex-col gap-2 sm:flex-row">
-                    <a
-                      href={whatsappUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className={cn(buttonVariants({ size: 'lg' }), 'flex-1')}
-                    >
-                      Ouvrir WhatsApp
-                      <ExternalLinkIcon aria-hidden="true" />
-                    </a>
-                    <Button type="button" variant="outline" size="lg" onClick={handleSend}>
-                      Ouvrir à nouveau
-                    </Button>
-                  </div>
-                  <div className="flex flex-col gap-2 sm:flex-row">
-                    <Button type="button" variant="secondary" onClick={handleCopy} className="flex-1">
-                      <CopyIcon aria-hidden="true" />
-                      Copier le résumé
-                    </Button>
-                    <Button type="button" variant="ghost" onClick={handleReset} className="flex-1">
-                      Nouvelle demande
-                    </Button>
-                  </div>
-                </div>
-              ) : step >= 5 ? (
-                <div className="flex flex-col gap-2">
-                  <Button type="button" size="lg" onClick={handleSend} className="w-full">
-                    Continuer sur WhatsApp
-                    <ArrowRightIcon aria-hidden="true" />
-                  </Button>
-                  <div className="flex gap-2">
-                    <Button type="button" variant="outline" onClick={handleBack} className="flex-1">
-                      <ArrowLeftIcon aria-hidden="true" />
-                      Retour
-                    </Button>
-                    <Button type="button" variant="secondary" onClick={handleCopy} className="flex-1">
-                      <CopyIcon aria-hidden="true" />
-                      Copier le résumé
-                    </Button>
-                  </div>
-                </div>
-              ) : (
-                <div className="flex items-center gap-2">
-                  {step > 0 && (
-                    <Button type="button" variant="outline" size="lg" onClick={handleBack}>
-                      <ArrowLeftIcon aria-hidden="true" />
-                      Retour
-                    </Button>
-                  )}
-                  <Button type="button" size="lg" onClick={handleNext} className="flex-1">
-                    Continuer
-                    <ArrowRightIcon aria-hidden="true" />
-                  </Button>
-                </div>
+              {helperText && (
+                <p className="mt-2 text-[0.875rem] leading-relaxed text-ink/65">{helperText}</p>
               )}
-              <p className="mt-3 text-center text-xs leading-relaxed text-muted-foreground">
-                Assistant guidé, sans intelligence artificielle. Vos réponses restent modifiables.
-              </p>
-            </footer>
+              {sent && (
+                <p className="mt-2 text-[0.875rem] leading-relaxed text-ink/65">
+                  Un onglet WhatsApp s’ouvre avec votre résumé. Appuyez sur « Envoyer » dans
+                  WhatsApp pour transmettre la demande à AHOTON SERVICES. Une copie est enregistrée
+                  de notre côté pour vous répondre.
+                </p>
+              )}
+              {step >= 5 && !sent && (
+                <p className="mt-2 text-[0.875rem] leading-relaxed text-ink/65">
+                  Relisez chaque ligne. Le message part seulement quand vous l’envoyez dans
+                  WhatsApp.
+                </p>
+              )}
+            </BotBubble>
 
-            <div role="status" aria-live="polite" className="sr-only">
-              {announcement}
-            </div>
-          </m.div>
+            {sent ? (
+              <>
+                <div className="rounded-[1.25rem] border border-ink/8 bg-white p-4 shadow-[0_12px_28px_-22px_rgba(19,34,46,0.5)]">
+                  <p className="type-label text-ink/45">Votre message</p>
+                  <pre className="mt-2 font-sans text-[0.875rem] leading-relaxed break-words whitespace-pre-wrap text-ink">
+                    {currentLead ? buildWhatsAppMessage(currentLead) : ''}
+                  </pre>
+                </div>
+                {whatsappUrl && (
+                  <p className="px-1 text-xs leading-relaxed text-ink/55">
+                    WhatsApp ne s’est pas ouvert ? Utilisez « Ouvrir WhatsApp » ci-dessous ou copiez
+                    le résumé.
+                  </p>
+                )}
+                <p role="status" aria-live="polite" className="min-h-5 px-1 text-sm font-medium text-navy">
+                  {copyNotice}
+                </p>
+              </>
+            ) : step === 0 ? (
+              <div role="group" aria-label="Service souhaité" className="flex flex-col gap-2">
+                {SERVICE_OPTIONS.map((option) => {
+                  const active = draft.serviceId === option.id
+                  return (
+                    <button
+                      key={option.id}
+                      type="button"
+                      aria-pressed={active}
+                      onClick={() => selectService(option.id as ServiceId)}
+                      className={cn(
+                        'group flex min-h-12 w-full items-center justify-between gap-3 rounded-2xl border px-4 py-3 text-left text-[0.9375rem] font-medium transition-all',
+                        active
+                          ? 'border-navy bg-navy text-white shadow-[0_12px_26px_-16px_rgba(12,63,102,0.85)]'
+                          : 'border-ink/10 bg-white text-ink hover:border-navy/35 hover:bg-white',
+                      )}
+                    >
+                      <span>{option.label}</span>
+                      <ArrowRightIcon
+                        className={cn(
+                          'size-4 shrink-0 transition-transform group-hover:translate-x-0.5',
+                          active ? 'text-orange' : 'text-ink/35',
+                        )}
+                        aria-hidden="true"
+                      />
+                    </button>
+                  )
+                })}
+              </div>
+            ) : step === 1 ? (
+              <form
+                id="assistant-description-form"
+                noValidate
+                onSubmit={(event) => {
+                  event.preventDefault()
+                  handleNext()
+                }}
+                className="rounded-2xl border border-ink/8 bg-white p-4 shadow-[0_12px_28px_-22px_rgba(19,34,46,0.5)]"
+              >
+                <div className="flex items-center justify-between gap-3">
+                  <Label htmlFor="assistant-description">Votre besoin</Label>
+                  <span className="text-[0.6875rem] tabular text-ink/40" aria-hidden="true">
+                    {draft.description.length}/600
+                  </span>
+                </div>
+                <Textarea
+                  id="assistant-description"
+                  className="mt-2 min-h-[96px] border-ink/12 bg-ivory/60"
+                  rows={3}
+                  maxLength={600}
+                  placeholder="Ex. : rénover un canapé trois places"
+                  value={draft.description}
+                  onChange={(event) => {
+                    update({ description: event.target.value })
+                    clearError('description')
+                  }}
+                  aria-invalid={errors.description ? true : undefined}
+                  aria-describedby={
+                    errors.description ? 'description-error' : 'description-help'
+                  }
+                />
+                {errors.description ? (
+                  <ErrorText id="description-error">{errors.description}</ErrorText>
+                ) : (
+                  <p id="description-help" className="mt-2 text-xs text-ink/50">
+                    Entre 3 et 600 caractères.
+                  </p>
+                )}
+              </form>
+            ) : step === 2 ? (
+              <div>
+                <div
+                  role="group"
+                  aria-label="Lieu du projet"
+                  className="flex flex-wrap gap-2"
+                >
+                  {LOCATION_CHOICES.map((item) => {
+                    const active = draft.locationChoice === item
+                    return (
+                      <button
+                        key={item}
+                        type="button"
+                        aria-pressed={active}
+                        onClick={() => selectLocation(item)}
+                        className={cn(
+                          'inline-flex min-h-11 items-center gap-2 rounded-full border px-4 py-2.5 text-sm font-medium transition-all',
+                          active
+                            ? 'border-navy bg-navy text-white shadow-[0_12px_26px_-16px_rgba(12,63,102,0.85)]'
+                            : 'border-ink/12 bg-white text-ink hover:border-navy/35',
+                        )}
+                      >
+                        {item}
+                        <ArrowRightIcon
+                          className={cn('size-3.5 shrink-0', active ? 'text-orange' : 'text-ink/30')}
+                          aria-hidden="true"
+                        />
+                      </button>
+                    )
+                  })}
+                </div>
+                {errors.location && <ErrorText id="location-error">{errors.location}</ErrorText>}
+                {draft.locationChoice === 'Autre' && (
+                  <div className="mt-3 rounded-2xl border border-ink/8 bg-white p-4 shadow-[0_12px_28px_-22px_rgba(19,34,46,0.5)]">
+                    <Label htmlFor="assistant-location-other">Ville ou quartier</Label>
+                    <Input
+                      id="assistant-location-other"
+                      className="mt-2 border-ink/12 bg-ivory/60"
+                      maxLength={120}
+                      placeholder="Ex. : Porto-Novo, quartier Agbokou"
+                      value={draft.locationOther}
+                      onChange={(event) => {
+                        update({ locationOther: event.target.value })
+                        clearError('locationOther')
+                      }}
+                      aria-invalid={errors.locationOther ? true : undefined}
+                      aria-describedby={errors.locationOther ? 'location-other-error' : undefined}
+                    />
+                    {errors.locationOther && (
+                      <ErrorText id="location-other-error">{errors.locationOther}</ErrorText>
+                    )}
+                  </div>
+                )}
+              </div>
+            ) : step === 3 ? (
+              <div>
+                <div
+                  role="group"
+                  aria-label="Délai souhaité"
+                  className="flex flex-wrap gap-2"
+                >
+                  {DEADLINE_OPTIONS.map((option) => {
+                    const active = draft.deadline === option.id
+                    return (
+                      <button
+                        key={option.id}
+                        type="button"
+                        aria-pressed={active}
+                        onClick={() => selectDeadline(option.id)}
+                        className={cn(
+                          'inline-flex min-h-11 items-center gap-2 rounded-full border px-4 py-2.5 text-sm font-medium transition-all',
+                          active
+                            ? 'border-navy bg-navy text-white shadow-[0_12px_26px_-16px_rgba(12,63,102,0.85)]'
+                            : 'border-ink/12 bg-white text-ink hover:border-navy/35',
+                        )}
+                      >
+                        {option.label}
+                        <ArrowRightIcon
+                          className={cn('size-3.5 shrink-0', active ? 'text-orange' : 'text-ink/30')}
+                          aria-hidden="true"
+                        />
+                      </button>
+                    )
+                  })}
+                </div>
+                {errors.deadline && <ErrorText id="deadline-error">{errors.deadline}</ErrorText>}
+              </div>
+            ) : step === 4 ? (
+              <form
+                id="assistant-contact-form"
+                noValidate
+                onSubmit={(event) => {
+                  event.preventDefault()
+                  handleNext()
+                }}
+                className="rounded-2xl border border-ink/8 bg-white p-4 shadow-[0_12px_28px_-22px_rgba(19,34,46,0.5)]"
+              >
+                <div className="grid gap-4">
+                  <div>
+                    <Label htmlFor="assistant-firstname">Prénom</Label>
+                    <Input
+                      id="assistant-firstname"
+                      className="mt-2 border-ink/12 bg-ivory/60"
+                      autoComplete="given-name"
+                      maxLength={60}
+                      placeholder="Ex. : Oscar"
+                      value={draft.firstName}
+                      onChange={(event) => {
+                        update({ firstName: event.target.value })
+                        clearError('firstName')
+                      }}
+                      aria-invalid={errors.firstName ? true : undefined}
+                      aria-describedby={errors.firstName ? 'firstname-error' : undefined}
+                    />
+                    {errors.firstName && (
+                      <ErrorText id="firstname-error">{errors.firstName}</ErrorText>
+                    )}
+                  </div>
+                  <div>
+                    <Label htmlFor="assistant-phone">Numéro WhatsApp</Label>
+                    <Input
+                      id="assistant-phone"
+                      className="mt-2 border-ink/12 bg-ivory/60"
+                      type="tel"
+                      inputMode="tel"
+                      autoComplete="tel"
+                      maxLength={24}
+                      placeholder="+229 01 53 53 20 05"
+                      value={draft.phone}
+                      onChange={(event) => {
+                        update({ phone: event.target.value })
+                        clearError('phone')
+                      }}
+                      aria-invalid={errors.phone ? true : undefined}
+                      aria-describedby={errors.phone ? 'phone-error phone-help' : 'phone-help'}
+                    />
+                    {errors.phone ? (
+                      <ErrorText id="phone-error">{errors.phone}</ErrorText>
+                    ) : (
+                      <p id="phone-help" className="mt-2 text-xs text-ink/50">
+                        {PHONE_HELP}
+                      </p>
+                    )}
+                  </div>
+                </div>
+
+                <div className="sr-only" aria-hidden="true">
+                  <label htmlFor="assistant-website">Ne pas remplir ce champ</label>
+                  <input
+                    id="assistant-website"
+                    name="website"
+                    type="text"
+                    tabIndex={-1}
+                    autoComplete="off"
+                    value={draft.website}
+                    onChange={(event) => update({ website: event.target.value })}
+                  />
+                </div>
+              </form>
+            ) : (
+              <>
+                <div className="rounded-2xl border border-ink/8 bg-white p-2 shadow-[0_12px_28px_-22px_rgba(19,34,46,0.5)] sm:p-3">
+                  <dl>
+                    <RecapRow label="Service" value={selectedServiceLabel} step={0} onModify={handleModify} />
+                    <RecapRow label="Besoin" value={draft.description} step={1} onModify={handleModify} />
+                    <RecapRow label="Lieu" value={locationValue} step={2} onModify={handleModify} />
+                    <RecapRow label="Délai" value={deadlineLabel} step={3} onModify={handleModify} />
+                    <RecapRow label="Prénom" value={draft.firstName} step={4} onModify={handleModify} />
+                    <RecapRow label="Téléphone" value={draft.phone} step={4} onModify={handleModify} last />
+                  </dl>
+                </div>
+
+                <div className="rounded-2xl border border-ink/8 bg-white p-4 shadow-[0_12px_28px_-22px_rgba(19,34,46,0.5)]">
+                  <div className="flex items-start gap-3">
+                    <Checkbox
+                      id="assistant-consent"
+                      checked={draft.consent}
+                      onCheckedChange={(checked) => handleConsentChange(checked === true)}
+                      aria-invalid={errors.consent ? true : undefined}
+                      aria-describedby={errors.consent ? 'consent-error' : undefined}
+                      className="mt-0.5"
+                    />
+                    <label
+                      htmlFor="assistant-consent"
+                      className="cursor-pointer text-[0.8125rem] leading-relaxed text-ink/80"
+                    >
+                      J’accepte que ces informations soient utilisées pour me répondre.{' '}
+                      <a
+                        href="/confidentialite"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="font-semibold text-navy underline decoration-navy/35 underline-offset-2 hover:decoration-navy"
+                      >
+                        Politique de confidentialité
+                      </a>
+                    </label>
+                  </div>
+                  {errors.consent && <ErrorText id="consent-error">{errors.consent}</ErrorText>}
+                  {errors.global && <ErrorText id="global-error">{errors.global}</ErrorText>}
+                  <p
+                    role="status"
+                    aria-live="polite"
+                    className="mt-3 min-h-5 text-sm font-medium text-navy"
+                  >
+                    {copyNotice}
+                  </p>
+                </div>
+              </>
+            )}
+          </div>
         </div>
+
+        <footer className="shrink-0 border-t border-ink/8 bg-ivory px-4 pt-3.5 pb-[max(1rem,env(safe-area-inset-bottom))] sm:px-5">
+          {sent ? (
+            <div className="flex flex-col gap-2">
+              <a
+                href={whatsappUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className={cn(buttonVariants({ size: 'lg' }), 'w-full')}
+              >
+                Ouvrir WhatsApp
+                <ExternalLinkIcon aria-hidden="true" />
+              </a>
+              <div className="flex gap-2">
+                <Button
+                  type="button"
+                  variant="secondary"
+                  onClick={handleCopy}
+                  className="flex-1"
+                >
+                  <CopyIcon aria-hidden="true" />
+                  Copier le résumé
+                </Button>
+                <Button type="button" variant="ghost" onClick={handleReset} className="flex-1">
+                  Nouvelle demande
+                </Button>
+              </div>
+            </div>
+          ) : step >= 5 ? (
+            <div className="flex flex-col gap-2">
+              <Button type="button" size="lg" onClick={handleSend} className="w-full">
+                Continuer sur WhatsApp
+                <ArrowRightIcon aria-hidden="true" />
+              </Button>
+              <div className="flex gap-2">
+                <Button type="button" variant="outline" onClick={handleBack} className="flex-1">
+                  <ArrowLeftIcon aria-hidden="true" />
+                  Retour
+                </Button>
+                <Button type="button" variant="secondary" onClick={handleCopy} className="flex-1">
+                  <CopyIcon aria-hidden="true" />
+                  Copier le résumé
+                </Button>
+              </div>
+              <p className="mt-1 text-center text-[0.6875rem] leading-relaxed text-ink/45">
+                Votre demande reste privée. Aucun engagement.
+              </p>
+            </div>
+          ) : (
+            <div className="flex items-center gap-2">
+              {step > 0 && (
+                <Button type="button" variant="outline" size="lg" onClick={handleBack}>
+                  <ArrowLeftIcon aria-hidden="true" />
+                  Retour
+                </Button>
+              )}
+              {showNext ? (
+                <Button type="button" size="lg" onClick={handleNext} className="flex-1">
+                  Continuer
+                  <ArrowRightIcon aria-hidden="true" />
+                </Button>
+              ) : (
+                <p className="flex-1 text-center text-xs leading-relaxed text-ink/45">
+                  Votre demande reste privée.
+                </p>
+              )}
+            </div>
+          )}
+          <div role="status" aria-live="polite" className="sr-only">
+            {announcement}
+          </div>
+        </footer>
       </SheetContent>
     </Sheet>
   )
@@ -761,440 +1029,39 @@ function ErrorText({ id, children }: { id: string; children: React.ReactNode }) 
   )
 }
 
-function ServiceStep({
-  value,
-  error,
-  onChange,
-}: {
-  value: string
-  error?: string
-  onChange: (value: ServiceId) => void
-}) {
-  return (
-    <div>
-      <p className="text-[0.95rem] leading-relaxed text-ink/75">
-        Choisissez le pôle le plus proche de votre besoin. Si vous hésitez, prenez la dernière option.
-      </p>
-      <RadioGroup
-        value={value}
-        onValueChange={(next) => onChange(next as ServiceId)}
-        className="mt-4 gap-2"
-        aria-label="Service souhaité"
-        aria-invalid={error ? true : undefined}
-        aria-describedby={error ? 'service-error' : undefined}
-      >
-        {SERVICE_OPTIONS.map((option) => {
-          const active = value === option.id
-          return (
-            <div
-              key={option.id}
-              onClick={() => onChange(option.id as ServiceId)}
-              className={cn(
-                'flex min-h-12 cursor-pointer items-center gap-3 rounded-sm border px-3.5 py-3 transition-colors',
-                active
-                  ? 'border-navy bg-paper shadow-[inset_3px_0_0_0_var(--ah-orange)]'
-                  : 'border-ink/15 bg-white/65 hover:border-navy/45',
-              )}
-            >
-              <RadioGroupItem value={option.id} id={`service-${option.id}`} />
-              <label htmlFor={`service-${option.id}`} className="flex-1 cursor-pointer text-[0.95rem] font-medium text-ink">
-                {option.label}
-              </label>
-            </div>
-          )
-        })}
-      </RadioGroup>
-      {error && <ErrorText id="service-error">{error}</ErrorText>}
-    </div>
-  )
-}
-
-function DescriptionStep({
-  value,
-  error,
-  onChange,
-}: {
-  value: string
-  error?: string
-  onChange: (value: string) => void
-}) {
-  return (
-    <div>
-      <p className="text-[0.95rem] leading-relaxed text-ink/75">
-        Une phrase concrète suffit. Vous pourrez la relire avant l’envoi.
-      </p>
-      <div className="mt-4">
-        <div className="flex items-center justify-between">
-          <Label htmlFor="assistant-description">Votre besoin</Label>
-          <span className="type-label tabular text-ink/60" aria-hidden="true">
-            {value.length}/600
-          </span>
-        </div>
-        <Textarea
-          id="assistant-description"
-          className="mt-2"
-          rows={4}
-          maxLength={600}
-          placeholder="Ex. : rénover un canapé trois places"
-          value={value}
-          onChange={(event) => onChange(event.target.value)}
-          aria-invalid={error ? true : undefined}
-          aria-describedby={error ? 'description-error' : 'description-help'}
-        />
-        {error ? (
-          <ErrorText id="description-error">{error}</ErrorText>
-        ) : (
-          <p id="description-help" className="mt-2 text-sm text-muted-foreground">
-            Entre 3 et 600 caractères.
-          </p>
-        )}
-      </div>
-    </div>
-  )
-}
-
-function LocationStep({
-  choice,
-  other,
-  error,
-  otherError,
-  onChoice,
-  onOther,
-}: {
-  choice: string
-  other: string
-  error?: string
-  otherError?: string
-  onChoice: (value: LocationChoice) => void
-  onOther: (value: string) => void
-}) {
-  return (
-    <div>
-      <p className="text-[0.95rem] leading-relaxed text-ink/75">
-        Indiquez où se déroule le projet. Si vous êtes ailleurs, précisez la ville ou le quartier.
-      </p>
-      <RadioGroup
-        value={choice}
-        onValueChange={(next) => onChoice(next as LocationChoice)}
-        className="mt-4 gap-2"
-        aria-label="Lieu du projet"
-        aria-invalid={error ? true : undefined}
-        aria-describedby={error ? 'location-error' : undefined}
-      >
-        {LOCATION_CHOICES.map((item) => {
-          const active = choice === item
-          return (
-            <div
-              key={item}
-              onClick={() => onChoice(item)}
-              className={cn(
-                'flex min-h-12 cursor-pointer items-center gap-3 rounded-sm border px-3.5 py-3 transition-colors',
-                active
-                  ? 'border-navy bg-paper shadow-[inset_3px_0_0_0_var(--ah-orange)]'
-                  : 'border-ink/15 bg-white/65 hover:border-navy/45',
-              )}
-            >
-              <RadioGroupItem value={item} id={`location-${item}`} />
-              <label htmlFor={`location-${item}`} className="flex-1 cursor-pointer text-[0.95rem] font-medium text-ink">
-                {item}
-              </label>
-            </div>
-          )
-        })}
-      </RadioGroup>
-      {error && <ErrorText id="location-error">{error}</ErrorText>}
-
-      {choice === 'Autre' && (
-        <div className="mt-4">
-          <Label htmlFor="assistant-location-other">Ville ou quartier</Label>
-          <Input
-            id="assistant-location-other"
-            className="mt-2"
-            maxLength={120}
-            placeholder="Ex. : Porto-Novo, quartier Agbokou"
-            value={other}
-            onChange={(event) => onOther(event.target.value)}
-            aria-invalid={otherError ? true : undefined}
-            aria-describedby={otherError ? 'location-other-error' : undefined}
-          />
-          {otherError && <ErrorText id="location-other-error">{otherError}</ErrorText>}
-        </div>
-      )}
-    </div>
-  )
-}
-
-function DeadlineStep({
-  value,
-  error,
-  onChange,
-}: {
-  value: string
-  error?: string
-  onChange: (value: DeadlineId) => void
-}) {
-  return (
-    <div>
-      <p className="text-[0.95rem] leading-relaxed text-ink/75">
-        Donnez une idée de votre échéance. Cela aide AHOTON SERVICES à lire votre demande.
-      </p>
-      <RadioGroup
-        value={value}
-        onValueChange={(next) => onChange(next as DeadlineId)}
-        className="mt-4 gap-2"
-        aria-label="Délai souhaité"
-        aria-invalid={error ? true : undefined}
-        aria-describedby={error ? 'deadline-error' : undefined}
-      >
-        {DEADLINE_OPTIONS.map((option) => {
-          const active = value === option.id
-          return (
-            <div
-              key={option.id}
-              onClick={() => onChange(option.id)}
-              className={cn(
-                'flex min-h-12 cursor-pointer items-center gap-3 rounded-sm border px-3.5 py-3 transition-colors',
-                active
-                  ? 'border-navy bg-paper shadow-[inset_3px_0_0_0_var(--ah-orange)]'
-                  : 'border-ink/15 bg-white/65 hover:border-navy/45',
-              )}
-            >
-              <RadioGroupItem value={option.id} id={`deadline-${option.id}`} />
-              <label htmlFor={`deadline-${option.id}`} className="flex-1 cursor-pointer text-[0.95rem] font-medium text-ink">
-                {option.label}
-              </label>
-            </div>
-          )
-        })}
-      </RadioGroup>
-      {error && <ErrorText id="deadline-error">{error}</ErrorText>}
-    </div>
-  )
-}
-
-function ContactStep({
-  firstName,
-  phone,
-  website,
-  errors,
-  onFirstName,
-  onPhone,
-  onWebsite,
-}: {
-  firstName: string
-  phone: string
-  website: string
-  errors: Record<string, string>
-  onFirstName: (value: string) => void
-  onPhone: (value: string) => void
-  onWebsite: (value: string) => void
-}) {
-  return (
-    <div>
-      <p className="text-[0.95rem] leading-relaxed text-ink/75">
-        Ces deux informations servent à vous répondre sur WhatsApp.
-      </p>
-      <div className="mt-4 grid gap-5">
-        <div>
-          <Label htmlFor="assistant-firstname">Prénom</Label>
-          <Input
-            id="assistant-firstname"
-            className="mt-2"
-            autoComplete="given-name"
-            maxLength={60}
-            placeholder="Ex. : Oscar"
-            value={firstName}
-            onChange={(event) => onFirstName(event.target.value)}
-            aria-invalid={errors.firstName ? true : undefined}
-            aria-describedby={errors.firstName ? 'firstname-error' : undefined}
-          />
-          {errors.firstName && <ErrorText id="firstname-error">{errors.firstName}</ErrorText>}
-        </div>
-        <div>
-          <Label htmlFor="assistant-phone">Numéro WhatsApp</Label>
-          <Input
-            id="assistant-phone"
-            className="mt-2"
-            type="tel"
-            inputMode="tel"
-            autoComplete="tel"
-            maxLength={24}
-            placeholder="+229 01 53 53 20 05"
-            value={phone}
-            onChange={(event) => onPhone(event.target.value)}
-            aria-invalid={errors.phone ? true : undefined}
-            aria-describedby={errors.phone ? 'phone-error phone-help' : 'phone-help'}
-          />
-          {errors.phone ? (
-            <ErrorText id="phone-error">{errors.phone}</ErrorText>
-          ) : (
-            <p id="phone-help" className="mt-2 text-sm text-muted-foreground">
-              {PHONE_HELP}
-            </p>
-          )}
-        </div>
-      </div>
-
-      <div className="sr-only" aria-hidden="true">
-        <label htmlFor="assistant-website">Ne pas remplir ce champ</label>
-        <input
-          id="assistant-website"
-          name="website"
-          type="text"
-          tabIndex={-1}
-          autoComplete="off"
-          value={website}
-          onChange={(event) => onWebsite(event.target.value)}
-        />
-      </div>
-    </div>
-  )
-}
-
 function RecapRow({
   label,
   value,
   step,
   onModify,
+  last = false,
 }: {
   label: string
   value: string
   step: number
   onModify: (step: number) => void
+  last?: boolean
 }) {
   return (
-    <div className="grid grid-cols-[1fr_auto] items-start gap-x-4 gap-y-1 border-b border-ink/12 py-3.5">
+    <div
+      className={cn(
+        'grid grid-cols-[1fr_auto] items-start gap-x-4 gap-y-0.5 px-2 py-3',
+        !last && 'border-b border-ink/8',
+      )}
+    >
       <div className="min-w-0">
-        <dt className="type-label text-ink/60">{label}</dt>
-        <dd className="mt-1 text-[0.95rem] leading-relaxed break-words text-ink">{value || 'Non renseigné'}</dd>
+        <dt className="type-label text-ink/45">{label}</dt>
+        <dd className="mt-1 text-[0.9rem] leading-relaxed break-words text-ink">
+          {value || 'Non renseigné'}
+        </dd>
       </div>
       <button
         type="button"
         onClick={() => onModify(step)}
-        className="min-h-11 rounded-sm px-2 text-sm font-semibold text-navy underline decoration-navy/35 underline-offset-4 hover:decoration-navy focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy"
+        className="min-h-9 rounded-full px-2 text-xs font-semibold text-navy underline decoration-navy/30 underline-offset-4 hover:decoration-navy"
       >
         Modifier<span className="sr-only"> {label.toLowerCase()}</span>
       </button>
-    </div>
-  )
-}
-
-function RecapView({
-  service,
-  description,
-  location,
-  deadline,
-  firstName,
-  phone,
-  consent,
-  consentError,
-  globalError,
-  copyNotice,
-  onModify,
-  onConsent,
-}: {
-  service: string
-  description: string
-  location: string
-  deadline: string
-  firstName: string
-  phone: string
-  consent: boolean
-  consentError?: string
-  globalError?: string
-  copyNotice: string
-  onModify: (step: number) => void
-  onConsent: (checked: boolean) => void
-}) {
-  return (
-    <div>
-      <p className="text-[0.95rem] leading-relaxed text-ink/75">
-        Relisez chaque ligne. Le bouton « Continuer sur WhatsApp » ouvre WhatsApp avec ce résumé. Le message
-        part seulement quand vous l’envoyez dans WhatsApp.
-      </p>
-
-      <dl className="mt-3">
-        <RecapRow label="Service" value={service} step={0} onModify={onModify} />
-        <RecapRow label="Besoin" value={description} step={1} onModify={onModify} />
-        <RecapRow label="Lieu" value={location} step={2} onModify={onModify} />
-        <RecapRow label="Délai" value={deadline} step={3} onModify={onModify} />
-        <RecapRow label="Prénom" value={firstName} step={4} onModify={onModify} />
-        <RecapRow label="Téléphone" value={phone} step={4} onModify={onModify} />
-      </dl>
-
-      <div className="mt-5 rounded-sm border border-ink/15 bg-white/70 p-4">
-        <div className="flex items-start gap-3">
-          <Checkbox
-            id="assistant-consent"
-            checked={consent}
-            onCheckedChange={(checked) => onConsent(checked === true)}
-            aria-invalid={consentError ? true : undefined}
-            aria-describedby={consentError ? 'consent-error' : undefined}
-            className="mt-0.5"
-          />
-          <label htmlFor="assistant-consent" className="cursor-pointer text-sm leading-relaxed text-ink">
-            J’accepte que ces informations soient utilisées pour me répondre.{' '}
-            <a
-              href="/confidentialite"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="font-semibold text-navy underline decoration-navy/35 underline-offset-2 hover:decoration-navy"
-            >
-              Politique de confidentialité
-            </a>
-          </label>
-        </div>
-        {consentError && <ErrorText id="consent-error">{consentError}</ErrorText>}
-      </div>
-
-      {globalError && <ErrorText id="global-error">{globalError}</ErrorText>}
-
-      <p role="status" aria-live="polite" className="mt-3 min-h-5 text-sm font-medium text-navy">
-        {copyNotice}
-      </p>
-    </div>
-  )
-}
-
-function SentView({
-  whatsappUrl,
-  summary,
-  copyNotice,
-}: {
-  whatsappUrl: string
-  summary: string
-  copyNotice: string
-}) {
-  return (
-    <div>
-      <div className="flex items-start gap-4">
-        <span className="grid size-12 shrink-0 place-items-center rounded-full border border-navy/20 bg-paper text-navy">
-          <CheckIcon className="size-6" aria-hidden="true" />
-        </span>
-        <p className="text-[0.975rem] leading-relaxed text-ink/80">
-          Un onglet WhatsApp s’ouvre avec votre résumé. Appuyez sur « Envoyer » dans WhatsApp pour
-          transmettre la demande à AHOTON SERVICES. Une copie est enregistrée de notre côté pour vous
-          répondre.
-        </p>
-      </div>
-
-      <div className="mt-5 rounded-sm border border-ink/15 bg-white/70 p-4">
-        <p className="type-label text-ink/60">Votre message</p>
-        <pre className="mt-2 font-sans text-sm leading-relaxed break-words whitespace-pre-wrap text-ink">
-          {summary}
-        </pre>
-      </div>
-
-      {whatsappUrl && (
-        <p className="mt-4 text-sm leading-relaxed text-muted-foreground">
-          WhatsApp ne s’est pas ouvert ? Utilisez le bouton « Ouvrir WhatsApp » ci-dessous ou copiez le
-          résumé.
-        </p>
-      )}
-
-      <p role="status" aria-live="polite" className="mt-3 min-h-5 text-sm font-medium text-navy">
-        {copyNotice}
-      </p>
     </div>
   )
 }

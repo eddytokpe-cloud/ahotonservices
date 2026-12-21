@@ -22,13 +22,12 @@ const FACTS: Fact[] = [
   },
   { label: 'Greffe', value: LEGAL.registry },
   { label: 'Immatriculation', value: LEGAL.registeredOn },
-  { label: 'Établissement', value: LEGAL.addressFull },
   {
     label: 'Téléphone',
     value: (
       <a
         href={`tel:${PHONE_TEL}`}
-        className="inline-flex min-h-11 items-center rounded-sm font-semibold text-navy underline decoration-navy/35 underline-offset-4 hover:decoration-navy focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy"
+        className="inline-flex min-h-11 items-center font-semibold text-navy underline decoration-navy/35 underline-offset-4 hover:decoration-navy"
       >
         {PHONE_DISPLAY}
       </a>
@@ -39,34 +38,35 @@ const FACTS: Fact[] = [
     value: (
       <a
         href={`mailto:${LEGAL.email}`}
-        className="inline-flex min-h-11 items-center rounded-sm font-semibold break-all text-navy underline decoration-navy/35 underline-offset-4 hover:decoration-navy focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy"
+        className="inline-flex min-h-11 items-center font-semibold break-all text-navy underline decoration-navy/35 underline-offset-4 hover:decoration-navy"
       >
         {LEGAL.email}
       </a>
     ),
   },
+  { label: 'Établissement', value: LEGAL.addressFull },
 ]
 
 export function AboutSection() {
   return (
     <section id="apropos" aria-labelledby="apropos-titre" className="section-pad bg-ivory">
       <div className="container-x">
-        <div className="grid gap-10 lg:grid-cols-12 lg:items-start lg:gap-12">
+        <div className="grid gap-12 lg:grid-cols-12 lg:items-center lg:gap-14">
           <Reveal className="lg:col-span-5">
-            <p className="type-kicker flex items-center gap-3 text-ink/65">
-              <span className="inline-block h-px w-8 bg-orange" aria-hidden="true" />
+            <p className="type-kicker flex items-center gap-3 text-ink/55">
+              <span className="inline-block h-px w-7 bg-orange" aria-hidden="true" />
               À propos — AHOTON SERVICES
             </p>
             <h2
               id="apropos-titre"
-              className="display mt-4 text-[clamp(2.65rem,5.3vw,4.75rem)] leading-[0.95] text-ink"
+              className="display mt-4 text-[clamp(2.7rem,5.3vw,4.6rem)] text-ink"
             >
               De Gbodjè,
               <br />
-              <span className="text-navy">pour vos projets.</span>
+              pour vos <em className="text-navy">projets.</em>
             </h2>
 
-            <div className="mt-6 space-y-4 text-[1.0125rem] leading-relaxed text-ink/78">
+            <div className="mt-6 space-y-4 text-[1.0125rem] leading-relaxed text-ink/70">
               <p>
                 AHOTON SERVICES est une entreprise individuelle béninoise établie à Gbodjè,
                 Abomey-Calavi. Elle réunit sous un même nom six familles de services, du mobilier
@@ -80,50 +80,73 @@ export function AboutSection() {
             </div>
 
             <div className="mt-7 flex flex-wrap items-center gap-x-5 gap-y-3">
-              <span className="logo-plaque h-14">
+              <span className="logo-plaque h-12">
                 <img src="/ahoton-logo.webp" alt="Logo AHOTON SERVICES" />
               </span>
               <Link
                 to="/mentions-legales"
-                className="inline-flex min-h-11 items-center gap-1.5 rounded-sm text-sm font-semibold text-navy underline decoration-navy/35 underline-offset-4 hover:decoration-navy focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy"
+                className="inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-navy underline decoration-navy/35 underline-offset-4 hover:decoration-navy"
               >
                 Mentions légales et activités déclarées
                 <ArrowUpRightIcon className="size-4 shrink-0" aria-hidden="true" />
               </Link>
             </div>
 
-            <p className="mt-5 max-w-md border-l-2 border-orange pl-4 text-sm leading-relaxed text-ink/70">
+            <p className="mt-6 max-w-md border-l-2 border-orange pl-4 text-sm leading-relaxed text-ink/60">
               Les six pôles présentés sur ce site regroupent les services proposés. La liste des
               activités inscrites au RCCM figure dans les mentions légales.
             </p>
           </Reveal>
 
           <Reveal delay={0.08} className="lg:col-span-7">
-            <div className="border border-ink/15 bg-paper/80">
-              <div className="flex flex-wrap items-center justify-between gap-4 border-b border-ink/12 px-5 py-4 sm:px-7">
-                <span className="logo-plaque h-12">
-                  <img src="/ahoton-logo.webp" alt="" aria-hidden="true" />
-                </span>
-                <span className="type-label text-ink/60">Fiche d’identité</span>
+            <div className="relative mx-auto max-w-[560px] pb-16 sm:pb-20 lg:max-w-none lg:pb-14">
+              <div className="ml-auto w-[84%] overflow-hidden rounded-[2rem] bg-paper shadow-[0_30px_80px_-46px_rgba(19,34,46,0.5)]">
+                <img
+                  src="/photos/about-cotonou.jpg"
+                  alt="Rue animée de Cotonou, au Bénin."
+                  className="aspect-[4/5] w-full object-cover"
+                  loading="lazy"
+                  decoding="async"
+                />
               </div>
-              <dl className="divide-y divide-ink/12 px-5 sm:px-7">
-                {FACTS.map((fact) => (
-                  <div
-                    key={fact.label}
-                    className="grid gap-1 py-3.5 sm:grid-cols-[10.5rem_minmax(0,1fr)] sm:gap-4"
-                  >
-                    <dt className="type-label pt-1 text-ink/60">{fact.label}</dt>
-                    <dd className="text-[0.95rem] leading-relaxed text-ink">{fact.value}</dd>
-                  </div>
-                ))}
-              </dl>
-              <p className="border-t border-ink/12 px-5 py-4 text-xs leading-relaxed text-ink/60 sm:px-7">
-                Vingt activités sont déclarées au RCCM. Elles sont reproduites telles quelles sur
-                la page des mentions légales.
-              </p>
+              <div className="absolute bottom-0 left-0 w-[50%] overflow-hidden rounded-2xl border-[5px] border-ivory bg-paper shadow-[0_22px_55px_-26px_rgba(19,34,46,0.55)] sm:w-[44%]">
+                <img
+                  src="/photos/about-fabrics.jpg"
+                  alt="Tissus et finitions d’un atelier de couture."
+                  className="aspect-[4/3] w-full object-cover"
+                  loading="lazy"
+                  decoding="async"
+                />
+              </div>
             </div>
           </Reveal>
         </div>
+
+        <Reveal delay={0.05} className="mt-14 lg:mt-16">
+          <div className="overflow-hidden rounded-[2rem] border border-ink/8 bg-paper">
+            <div className="flex flex-wrap items-center justify-between gap-4 border-b border-ink/10 px-6 py-5 sm:px-9">
+              <span className="logo-plaque h-11">
+                <img src="/ahoton-logo.webp" alt="" aria-hidden="true" />
+              </span>
+              <span className="type-label text-ink/50">Fiche d’identité</span>
+            </div>
+            <dl className="grid gap-x-10 px-6 sm:grid-cols-2 sm:px-9">
+              {FACTS.map((fact) => (
+                <div
+                  key={fact.label}
+                  className="border-b border-ink/10 py-4 last:border-b-0 sm:last:border-b sm:[&:nth-last-child(2)]:border-b-0"
+                >
+                  <dt className="type-label text-ink/50">{fact.label}</dt>
+                  <dd className="mt-1.5 text-[0.95rem] leading-relaxed text-ink">{fact.value}</dd>
+                </div>
+              ))}
+            </dl>
+            <p className="border-t border-ink/10 px-6 py-4 text-xs leading-relaxed text-ink/55 sm:px-9">
+              Vingt activités sont déclarées au RCCM. Elles sont reproduites telles quelles sur la
+              page des mentions légales.
+            </p>
+          </div>
+        </Reveal>
       </div>
     </section>
   )

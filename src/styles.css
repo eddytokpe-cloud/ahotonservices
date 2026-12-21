@@ -3,7 +3,7 @@
 
 @theme inline {
   --font-sans: "Instrument Sans Variable", "Instrument Sans", ui-sans-serif, system-ui, sans-serif;
-  --font-display: "Anton", "Arial Narrow", Impact, sans-serif;
+  --font-display: "Fraunces Variable", "Fraunces", Georgia, "Times New Roman", serif;
   --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
 
   --color-background: var(--ah-ivory);
@@ -30,34 +30,38 @@
   --color-orange: var(--ah-orange);
   --color-orange-deep: var(--ah-orange-deep);
   --color-ink: var(--ah-ink);
+  --color-night: var(--ah-night);
   --color-paper: var(--ah-paper);
   --color-ivory: var(--ah-ivory);
+  --color-sand: var(--ah-sand);
   --color-mist: var(--ah-mist);
   --color-danger: var(--ah-danger);
 
-  --radius-sm: 2px;
-  --radius-md: 2px;
-  --radius-lg: 3px;
-  --radius-xl: 4px;
-  --radius-2xl: 4px;
-  --radius-3xl: 4px;
+  --radius-sm: 0.5rem;
+  --radius-md: 0.75rem;
+  --radius-lg: 1rem;
+  --radius-xl: 1.25rem;
+  --radius-2xl: 1.5rem;
+  --radius-3xl: 2rem;
 }
 
 :root {
-  --ah-navy: #003c70;
-  --ah-navy-deep: #002a50;
-  --ah-orange: #f96400;
-  --ah-orange-deep: #a84300;
-  --ah-ink: #071e33;
-  --ah-paper: #f4f0e8;
-  --ah-ivory: #fbf9f5;
-  --ah-mist: #dce6ee;
-  --ah-muted: #e9e3d7;
-  --ah-muted-fg: #445568;
+  --ah-navy: #0c3f66;
+  --ah-navy-deep: #082c48;
+  --ah-orange: #f26a1b;
+  --ah-orange-deep: #b04a0c;
+  --ah-ink: #13222e;
+  --ah-night: #0f2233;
+  --ah-paper: #f4eee4;
+  --ah-ivory: #fbf8f2;
+  --ah-sand: #ece4d6;
+  --ah-mist: #dbe6ee;
+  --ah-muted: #efe8db;
+  --ah-muted-fg: #5c6a74;
   --ah-danger: #b3261e;
-  --ah-line: rgba(7, 30, 51, 0.16);
-  --ah-input: rgba(7, 30, 51, 0.34);
-  --ah-line-on-dark: rgba(251, 249, 245, 0.18);
+  --ah-line: rgba(19, 34, 46, 0.12);
+  --ah-input: rgba(19, 34, 46, 0.22);
+  --ah-line-on-dark: rgba(251, 248, 242, 0.16);
   --header-h: 76px;
 }
 
@@ -104,13 +108,13 @@ summary {
   cursor: pointer;
 }
 
-:where(a, button, input, textarea, select, summary, [tabindex]):focus-visible {
+:where(a, button, input, textarea, select, summary, [tabindex]:not([tabindex="-1"])):focus-visible {
   outline: 2px solid var(--ah-navy);
   outline-offset: 3px;
 }
 
-.on-dark :where(a, button, input, textarea, select, summary, [tabindex]):focus-visible,
-.on-dark:where(a, button, input, textarea, select, summary, [tabindex]):focus-visible {
+.on-dark :where(a, button, input, textarea, select, summary, [tabindex]:not([tabindex="-1"])):focus-visible,
+.on-dark:where(a, button, input, textarea, select, summary, [tabindex]:not([tabindex="-1"])):focus-visible {
   outline-color: var(--ah-orange);
 }
 
@@ -125,7 +129,7 @@ summary {
   padding: 0.75rem 1rem;
   font-weight: 600;
   text-decoration: none;
-  border-radius: 2px;
+  border-radius: 999px;
 }
 
 .skip-link:focus {
@@ -134,29 +138,29 @@ summary {
 
 .container-x {
   width: 100%;
-  max-width: 1360px;
+  max-width: 1320px;
   margin-inline: auto;
-  padding-inline: clamp(1.25rem, 4.5vw, 4.5rem);
+  padding-inline: clamp(1.25rem, 4.5vw, 4rem);
 }
 
 .section-pad {
-  padding-block: clamp(4.25rem, 8.5vw, 8rem);
+  padding-block: clamp(4.5rem, 9vw, 8.5rem);
 }
 
 .type-kicker {
-  font-family: var(--font-mono);
-  font-size: 0.6875rem;
-  font-weight: 500;
-  letter-spacing: 0.16em;
+  font-family: var(--font-sans);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
   text-transform: uppercase;
   line-height: 1.5;
 }
 
 .type-label {
-  font-family: var(--font-mono);
-  font-size: 0.75rem;
-  font-weight: 500;
-  letter-spacing: 0.08em;
+  font-family: var(--font-sans);
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.11em;
   text-transform: uppercase;
   line-height: 1.5;
 }
@@ -164,46 +168,15 @@ summary {
 .display {
   font-family: var(--font-display);
   font-weight: 400;
-  letter-spacing: 0.005em;
-  line-height: 0.94;
-  text-transform: uppercase;
+  font-optical-sizing: auto;
+  letter-spacing: -0.022em;
+  line-height: 1.02;
 }
 
-.bg-blueprint {
-  background-color: var(--ah-ivory);
-  background-image:
-    linear-gradient(rgba(0, 60, 112, 0.065) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(0, 60, 112, 0.065) 1px, transparent 1px);
-  background-size: 28px 28px;
-}
-
-.bg-blueprint-paper {
-  background-color: var(--ah-paper);
-  background-image:
-    linear-gradient(rgba(0, 60, 112, 0.07) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(0, 60, 112, 0.07) 1px, transparent 1px);
-  background-size: 28px 28px;
-}
-
-.bg-blueprint-dark {
-  background-color: var(--ah-ink);
-  background-image:
-    linear-gradient(rgba(251, 249, 245, 0.055) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(251, 249, 245, 0.055) 1px, transparent 1px);
-  background-size: 32px 32px;
-}
-
-.bg-blueprint-navy {
-  background-color: var(--ah-navy);
-  background-image:
-    linear-gradient(rgba(251, 249, 245, 0.06) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(251, 249, 245, 0.06) 1px, transparent 1px);
-  background-size: 32px 32px;
-}
-
-.paper-dots {
-  background-image: radial-gradient(rgba(7, 30, 51, 0.12) 0.8px, transparent 0.8px);
-  background-size: 10px 10px;
+.display em {
+  font-style: italic;
+  font-weight: 340;
+  letter-spacing: -0.018em;
 }
 
 .logo-plaque {
@@ -211,10 +184,11 @@ summary {
   align-items: center;
   justify-content: center;
   background: #ffffff;
-  border: 1px solid rgba(7, 30, 51, 0.12);
-  border-radius: 3px;
+  border: 1px solid rgba(19, 34, 46, 0.1);
+  border-radius: 12px;
   padding: 0.35rem 0.55rem;
   line-height: 0;
+  box-shadow: 0 6px 18px -12px rgba(19, 34, 46, 0.35);
 }
 
 .logo-plaque img {
@@ -232,10 +206,6 @@ summary {
   border-top: 1px solid var(--ah-line-on-dark);
 }
 
-.rule-strong {
-  border-top: 2px solid var(--ah-ink);
-}
-
 .tabular {
   font-variant-numeric: tabular-nums lining-nums;
 }
@@ -244,12 +214,12 @@ summary {
 .hero-line {
   display: block;
   overflow: hidden;
-  padding-bottom: 0.04em;
+  padding-bottom: 0.08em;
 }
 
 .hero-line > span {
   display: block;
-  transform: translateY(108%);
+  transform: translateY(110%);
   animation: hero-rise 0.95s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
@@ -257,10 +227,10 @@ summary {
   animation-delay: 0.05s;
 }
 .hero-line:nth-child(2) > span {
-  animation-delay: 0.14s;
+  animation-delay: 0.16s;
 }
 .hero-line:nth-child(3) > span {
-  animation-delay: 0.23s;
+  animation-delay: 0.27s;
 }
 
 @keyframes hero-rise {
@@ -271,27 +241,23 @@ summary {
 
 .hero-sub {
   opacity: 0;
-  animation: fade-rise 0.8s cubic-bezier(0.16, 1, 0.3, 1) 0.4s forwards;
+  animation: fade-rise 0.8s cubic-bezier(0.16, 1, 0.3, 1) 0.38s forwards;
+}
+
+.hero-media {
+  opacity: 0;
+  animation: fade-rise 0.9s cubic-bezier(0.16, 1, 0.3, 1) 0.22s forwards;
 }
 
 @keyframes fade-rise {
   from {
     opacity: 0;
-    transform: translateY(10px);
+    transform: translateY(12px);
   }
   to {
     opacity: 1;
     transform: translateY(0);
   }
-}
-
-/* --- Fil de progression --- */
-.thread-progress {
-  transform-origin: 0 50%;
-}
-
-.thread-progress-y {
-  transform-origin: 50% 0%;
 }
 
 /* --- Bandeau défilant des pôles --- */
@@ -302,7 +268,7 @@ summary {
 .marquee-track {
   display: flex;
   width: max-content;
-  animation: marquee-scroll 48s linear infinite;
+  animation: marquee-scroll 52s linear infinite;
 }
 
 .marquee:hover .marquee-track,
@@ -341,23 +307,10 @@ summary {
   }
 }
 
-/* --- Carte illustration du héro --- */
-.hero-art-card {
-  box-shadow: 18px 18px 0 0 rgba(0, 60, 112, 0.07);
-}
-
-/* --- Ligne éditoriale sous les titres --- */
-.title-rule {
-  display: block;
-  width: 3.5rem;
-  height: 3px;
-  background: var(--ah-orange);
-}
-
 /* --- Panneau assistant --- */
 .assistant-scroll {
   scrollbar-width: thin;
-  scrollbar-color: rgba(7, 30, 51, 0.3) transparent;
+  scrollbar-color: rgba(19, 34, 46, 0.22) transparent;
   overscroll-behavior: contain;
 }
 
@@ -366,7 +319,7 @@ summary {
 }
 
 .assistant-scroll::-webkit-scrollbar-thumb {
-  background: rgba(7, 30, 51, 0.25);
+  background: rgba(19, 34, 46, 0.2);
   border-radius: 4px;
 }
 
@@ -383,7 +336,7 @@ summary {
   color: var(--ah-navy);
   font-weight: 600;
   text-decoration: underline;
-  text-decoration-color: rgba(0, 60, 112, 0.4);
+  text-decoration-color: rgba(12, 63, 102, 0.35);
   text-underline-offset: 4px;
 }
 
@@ -416,7 +369,8 @@ summary {
 /* --- Respect de prefers-reduced-motion --- */
 @media (prefers-reduced-motion: reduce) {
   .hero-line > span,
-  .hero-sub {
+  .hero-sub,
+  .hero-media {
     animation: none;
     transform: none;
     opacity: 1;

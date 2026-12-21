@@ -73,7 +73,8 @@ describe('contenu du site', () => {
     expect(POLES.map((pole) => pole.index)).toEqual(['01', '02', '03', '04', '05', '06'])
     for (const pole of POLES) {
       expect(pole.activities.length).toBeGreaterThanOrEqual(3)
-      expect(pole.illustrationAlt.length).toBeGreaterThan(30)
+      expect(pole.imageAlt.length).toBeGreaterThan(30)
+      expect(pole.image).toMatch(/^\/photos\/pole-[a-z]+\.jpg$/)
     }
   })
 
