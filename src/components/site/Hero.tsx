@@ -23,7 +23,7 @@ export function Hero() {
 
           <h1
             id="hero-titre"
-            className="display mt-6 text-[clamp(3.1rem,7.6vw,6.6rem)] text-ink"
+            className="display mt-6 text-[clamp(2.85rem,6vw,5.25rem)] text-ink"
           >
             <span className="hero-line">
               <span>Six savoir-faire,</span>

@@ -92,11 +92,9 @@ export function PolesIndex() {
             </p>
             <h2
               id="poles-titre"
-              className="display mt-4 text-[clamp(2.7rem,5.6vw,4.9rem)] text-ink"
+              className="display mt-4 text-balance text-[clamp(2.7rem,5.6vw,4.9rem)] leading-[1.04] text-ink"
             >
-              Ce que nous pouvons
-              <br />
-              faire pour <em className="text-navy">vous.</em>
+              Ce que nous pouvons faire pour <em className="text-navy">vous.</em>
             </h2>
           </div>
           <p className="max-w-md text-[1.0125rem] leading-relaxed text-ink/70 lg:col-span-5 lg:justify-self-end">
@@ -183,7 +181,26 @@ export function PolesIndex() {
                       type="button"
                       aria-expanded={expanded}
                       aria-controls={panelId}
-                      onClick={() => setOpenId(expanded ? null : pole.id)}
+                      onClick={(event) => {
+                        const next = expanded ? null : pole.id
+                        setOpenId(next)
+                        // Mobile (< xl) : ramener l’en-tête du service choisi
+                        // en haut de l’écran (sous le header fixe, via le
+                        // scroll-padding-top global) après le rendu du
+                        // panneau, pour éviter d’avoir à défiler encore vers
+                        // le bas afin de voir le détail ouvert.
+                        if (next) {
+                          const button = event.currentTarget
+                          requestAnimationFrame(() => {
+                            requestAnimationFrame(() => {
+                              button.scrollIntoView({
+                                block: 'start',
+                                behavior: reduce ? 'auto' : 'smooth',
+                              })
+                            })
+                          })
+                        }
+                      }}
                       className="flex min-h-16 w-full items-center gap-3.5 py-4 text-left"
                     >
                       <span className="w-6 shrink-0 text-xs font-semibold tracking-[0.08em] text-ink/45 tabular">

@@ -103,11 +103,19 @@ export function Header() {
       <div className="container-x flex h-[var(--header-h)] items-center justify-between gap-4">
         <Link
           to="/"
-          className="inline-flex min-h-11 items-center"
+          className="inline-flex min-h-11 items-center gap-2.5"
           aria-label={`${SITE_NAME} — Accueil`}
           onClick={() => setMenuOpen(false)}
         >
-          <HeaderLogo className="h-10 sm:h-11" />
+          <HeaderLogo className="h-9 sm:h-11" />
+          <span className="flex flex-col leading-none">
+            <span className="text-[0.8125rem] font-semibold tracking-[0.1em] text-ink sm:text-[0.9375rem]">
+              AHOTON SERVICES
+            </span>
+            <span className="mt-1 hidden text-[0.625rem] font-medium tracking-[0.14em] text-ink/50 uppercase sm:block">
+              Gbodjè, Abomey-Calavi
+            </span>
+          </span>
         </Link>
 
         <nav aria-label="Navigation principale" className="hidden lg:block">
@@ -179,11 +187,14 @@ export function Header() {
               </h2>
               <Link
                 to="/"
-                className="inline-flex min-h-11 items-center"
+                className="inline-flex min-h-11 items-center gap-2.5"
                 aria-label={`${SITE_NAME} — Accueil`}
                 onClick={() => setMenuOpen(false)}
               >
-                <HeaderLogo className="h-10" />
+                <HeaderLogo className="h-9" />
+                <span className="text-[0.8125rem] font-semibold tracking-[0.1em] text-ink">
+                  AHOTON SERVICES
+                </span>
               </Link>
               <button
                 type="button"
