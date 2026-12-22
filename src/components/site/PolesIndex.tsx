@@ -181,26 +181,7 @@ export function PolesIndex() {
                       type="button"
                       aria-expanded={expanded}
                       aria-controls={panelId}
-                      onClick={(event) => {
-                        const next = expanded ? null : pole.id
-                        setOpenId(next)
-                        // Mobile (< xl) : ramener l’en-tête du service choisi
-                        // en haut de l’écran (sous le header fixe, via le
-                        // scroll-padding-top global) après le rendu du
-                        // panneau, pour éviter d’avoir à défiler encore vers
-                        // le bas afin de voir le détail ouvert.
-                        if (next) {
-                          const button = event.currentTarget
-                          requestAnimationFrame(() => {
-                            requestAnimationFrame(() => {
-                              button.scrollIntoView({
-                                block: 'start',
-                                behavior: reduce ? 'auto' : 'smooth',
-                              })
-                            })
-                          })
-                        }
-                      }}
+                      onClick={() => setOpenId(expanded ? null : pole.id)}
                       className="flex min-h-16 w-full items-center gap-3.5 py-4 text-left"
                     >
                       <span className="w-6 shrink-0 text-xs font-semibold tracking-[0.08em] text-ink/45 tabular">

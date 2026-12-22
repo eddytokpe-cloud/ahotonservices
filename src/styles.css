@@ -214,7 +214,10 @@ summary {
 .hero-line {
   display: block;
   overflow: hidden;
-  padding-bottom: 0.08em;
+  /* Marge intérieure haute : les ascendantes hautes de Fraunces (f, S…)
+     dépassent la boîte de ligne (line-height 1.02) et seraient rognées
+     par l’overflow hidden sans ce dégagement. */
+  padding: 0.18em 0 0.1em;
 }
 
 .hero-line > span {
