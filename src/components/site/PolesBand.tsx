@@ -1,3 +1,4 @@
+import { SparklesIcon, UsersIcon } from 'lucide-react'
 import { POLES } from '@/lib/site'
 
 export function PolesBand() {
@@ -15,7 +16,19 @@ export function PolesBand() {
             data-clone={clone ? 'true' : undefined}
             aria-hidden={clone ? 'true' : undefined}
           >
-            {POLES.map((pole) => (
+              <span className="inline-flex items-center gap-3.5 whitespace-nowrap text-navy">
+                <SparklesIcon className="size-5 shrink-0 text-navy" aria-hidden="true" />
+                <span className="font-display text-[1.35rem] leading-none italic">
+                  Entretien &amp; nettoyage
+                </span>
+              </span>
+              <span className="inline-flex items-center gap-3.5 whitespace-nowrap text-orange-deep">
+                <UsersIcon className="size-5 shrink-0" aria-hidden="true" />
+                <span className="font-display text-[1.35rem] leading-none italic">
+                  Recrutement &amp; formation du personnel
+                </span>
+              </span>
+              {POLES.map((pole) => (
               <span
                 key={pole.id}
                 className="inline-flex items-center gap-3.5 whitespace-nowrap text-ink/80"

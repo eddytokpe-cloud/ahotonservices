@@ -61,6 +61,8 @@ export type Pole = {
   activities: readonly string[]
   image: string
   imageAlt: string
+  /** Activité principale mise en avant sur le site. */
+  featured?: boolean
 }
 
 export const POLES: readonly Pole[] = [
@@ -69,15 +71,16 @@ export const POLES: readonly Pole[] = [
     index: '01',
     name: 'Rénovation & entretien',
     shortName: 'Rénovation',
-    tagline: 'Mobilier de salon, vitrerie, nettoyage et produits d’entretien.',
+    tagline: 'Entretien et nettoyage de locaux et de domiciles, vitrerie et mobilier de salon.',
     activities: [
+      'Entretien et nettoyage de locaux et de domiciles',
       'Rénovation et fabrication de mobilier de salon',
       'Vitrerie',
-      'Entretien et nettoyage',
       'Vente de produits d’entretien',
     ],
     image: '/photos/pole-renovation.jpg',
     imageAlt: 'Artisan tapissier retapissant un canapé en tissu dans son atelier.',
+    featured: true,
   },
   {
     id: 'froid',
@@ -140,9 +143,11 @@ export const POLES: readonly Pole[] = [
     name: 'Services & accompagnement',
     shortName: 'Services',
     tagline:
-      'Formations et prestations intellectuelles, stylisme, restauration, produits agricoles, gardiennage.',
+      'Recrutement et formation du personnel en entreprise et à domicile, stylisme, restauration, produits agricoles, gardiennage.',
     activities: [
-      'Prestations intellectuelles et formations (recrutement, formation accueil, conseils)',
+      'Recrutement et placement de personnel en entreprise',
+      'Formation du personnel en entreprise et à domicile',
+      'Prestations intellectuelles et conseils',
       'Stylisme et modélisme',
       'Restauration et services traiteurs',
       'Produits agricoles',
@@ -150,6 +155,7 @@ export const POLES: readonly Pole[] = [
     ],
     image: '/photos/pole-services.jpg',
     imageAlt: 'Trois tailleurs cousant à la machine dans un atelier.',
+    featured: true,
   },
 ] as const
 

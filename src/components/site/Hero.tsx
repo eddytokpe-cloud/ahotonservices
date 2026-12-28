@@ -1,4 +1,11 @@
-import { ArrowDownIcon, ArrowRightIcon, CheckIcon } from 'lucide-react'
+import {
+  ArrowDownIcon,
+  ArrowRightIcon,
+  CheckIcon,
+  SparklesIcon,
+  StarIcon,
+  UsersIcon,
+} from 'lucide-react'
 import { useAssistant } from '@/components/assistant/AssistantProvider'
 import { Button } from '@/components/ui/button'
 import { LEGAL } from '@/lib/site'
@@ -26,20 +33,33 @@ export function Hero() {
             className="display mt-6 text-[clamp(2.85rem,6vw,5.25rem)] text-ink"
           >
             <span className="hero-line">
-              <span>Six savoir-faire,</span>
+              <span>Entretien, nettoyage,</span>
             </span>
             <span className="hero-line">
               <span>
-                un seul <em className="text-navy">interlocuteur.</em>
+                recrutement <em className="text-navy">&amp; formation</em>
               </span>
             </span>
           </h1>
 
+          <ul className="mt-6 flex flex-wrap gap-2.5" aria-label="Nos deux activités principales">
+            <li className="inline-flex min-h-11 items-center gap-2 rounded-full bg-navy py-2 pr-4 pl-3 text-sm font-semibold text-white shadow-[0_14px_30px_-16px_rgba(12,63,102,0.7)]">
+              <SparklesIcon className="size-4 shrink-0" aria-hidden="true" />
+              Entretien &amp; nettoyage — entreprise et domicile
+            </li>
+            <li className="inline-flex min-h-11 items-center gap-2 rounded-full bg-orange py-2 pr-4 pl-3 text-sm font-semibold text-white shadow-[0_14px_30px_-16px_rgba(242,106,27,0.7)]">
+              <UsersIcon className="size-4 shrink-0" aria-hidden="true" />
+              Recrutement &amp; formation du personnel
+            </li>
+          </ul>
+
           <div className="hero-sub mt-7 max-w-xl">
             <p className="text-[1.0625rem] leading-relaxed text-ink/75 sm:text-[1.125rem]">
-              Rénovation, froid, BTP, transport, santé, services : six pôles réunis à Gbodjè,
-              Abomey-Calavi. Décrivez votre besoin en quelques questions, l’assistant prépare votre
-              message WhatsApp.
+              Nos deux métiers phares : <strong className="font-semibold text-ink">l’entretien et le
+              nettoyage</strong> de vos locaux et de votre domicile, et le{' '}
+              <strong className="font-semibold text-ink">recrutement et la formation du personnel</strong>{' '}
+              en entreprise comme à domicile. À Gbodjè, Abomey-Calavi — décrivez votre besoin en
+              quelques questions, l’assistant prépare votre message WhatsApp.
             </p>
 
             <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">
@@ -102,8 +122,8 @@ export function Hero() {
             </div>
 
             <div className="absolute top-5 left-0 inline-flex items-center gap-2 rounded-full border border-ink/8 bg-ivory/95 px-4 py-2 text-xs font-semibold text-ink shadow-[0_12px_30px_-14px_rgba(19,34,46,0.45)] backdrop-blur sm:top-6">
-              <span className="size-1.5 rounded-full bg-orange" aria-hidden="true" />6 pôles · 1
-              interlocuteur
+              <StarIcon className="size-3.5 shrink-0 text-orange" aria-hidden="true" />
+              Entretien &amp; recrutement — nos métiers phares
             </div>
           </div>
         </div>

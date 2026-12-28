@@ -1,6 +1,14 @@
 import * as React from 'react'
 import { m, useReducedMotion } from 'motion/react'
-import { ArrowRightIcon, ArrowUpRightIcon, MousePointerClickIcon, PlusIcon } from 'lucide-react'
+import {
+  ArrowRightIcon,
+  ArrowUpRightIcon,
+  MousePointerClickIcon,
+  PlusIcon,
+  SparklesIcon,
+  StarIcon,
+  UsersIcon,
+} from 'lucide-react'
 import { useAssistant } from '@/components/assistant/AssistantProvider'
 import { Button } from '@/components/ui/button'
 import { POLES, type Pole, type PoleId } from '@/lib/site'
@@ -17,6 +25,67 @@ function ActivitiesList({ pole, className }: { pole: Pole; className?: string })
         </li>
       ))}
     </ul>
+  )
+}
+
+function FeaturedBadge({ className }: { className?: string }) {
+  return (
+    <span
+      className={cn(
+        'inline-flex items-center gap-1.5 rounded-full bg-orange px-3 py-1.5 text-[0.6875rem] font-bold tracking-[0.1em] text-white uppercase shadow-[0_10px_24px_-12px_rgba(242,106,27,0.8)]',
+        className,
+      )}
+    >
+      <StarIcon className="size-3.5 shrink-0" aria-hidden="true" />
+      Activité phare
+    </span>
+  )
+}
+
+const FEATURED_HEADLINES: Partial<Record<PoleId, { title: string; text: string }>> = {
+  renovation: {
+    title: 'Entretien & nettoyage',
+    text: 'Locaux professionnels, bureaux, domiciles : un entretien régulier et soigné, avec nos produits et notre personnel formé. Entreprise et particulier, même exigence.',
+  },
+  services: {
+    title: 'Recrutement & formation du personnel',
+    text: 'Nous recrutons, plaçons et formons votre personnel — en entreprise comme à domicile : accueil, entretien, gardiennage, assistance. Un interlocuteur unique, du besoin à la mise en poste.',
+  },
+}
+
+function FeaturedCard({ pole }: { pole: Pole }) {
+  const { open } = useAssistant()
+  const headline = FEATURED_HEADLINES[pole.id]
+  const Icon = pole.id === 'renovation' ? SparklesIcon : UsersIcon
+  return (
+    <article className="group relative flex h-full flex-col overflow-hidden rounded-[2rem] border border-ink/10 bg-ivory shadow-[0_28px_70px_-44px_rgba(19,34,46,0.45)]">
+      <div className="relative overflow-hidden bg-paper">
+        <img
+          src={pole.image}
+          alt={pole.imageAlt}
+          className="aspect-[16/9] w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
+          loading="lazy"
+          decoding="async"
+        />
+        <FeaturedBadge className="absolute top-4 left-4" />
+      </div>
+      <div className="flex flex-1 flex-col gap-3 p-6 sm:p-7">
+        <h3 className="display flex items-start gap-2.5 text-[clamp(1.55rem,2vw,1.9rem)] leading-[1.08] text-ink">
+          <Icon className="mt-1 size-6 shrink-0 text-orange" aria-hidden="true" />
+          <span>{headline?.title}</span>
+        </h3>
+        <p className="text-[0.95rem] leading-relaxed text-ink/70">{headline?.text}</p>
+        <Button
+          type="button"
+          size="lg"
+          className="mt-auto w-full pt-1"
+          onClick={(event) => open({ serviceId: pole.id, trigger: event.currentTarget })}
+        >
+          Décrire mon besoin
+          <ArrowRightIcon aria-hidden="true" />
+        </Button>
+      </div>
+    </article>
   )
 }
 
@@ -92,15 +161,24 @@ export function PolesIndex() {
     })
 
   const activePole = POLES.find((pole) => pole.id === activeId) ?? POLES[0]
+  const featuredPoles = POLES.filter((pole) => pole.featured)
 
   return (
     <section id="poles" aria-labelledby="poles-titre" className="section-pad bg-paper/70">
       <div className="container-x">
-        <Reveal className="grid gap-6 lg:grid-cols-12 lg:items-end">
+        <Reveal className="mt-10">
+          <div className="grid gap-6 md:grid-cols-2">
+            {featuredPoles.map((pole) => (
+              <FeaturedCard key={pole.id} pole={pole} />
+            ))}
+          </div>
+        </Reveal>
+
+        <Reveal className="mt-14 grid gap-6 lg:grid-cols-12 lg:items-end">
           <div className="lg:col-span-7">
             <p className="type-kicker flex items-center gap-3 text-ink/55">
               <span className="inline-block h-px w-7 bg-orange" aria-hidden="true" />
-              Les six pôles
+              Et aussi — les six pôles
             </p>
             <h2
               id="poles-titre"
@@ -153,6 +231,9 @@ export function PolesIndex() {
                         )}
                       >
                         {pole.name}
+                        {pole.featured && (
+                          <FeaturedBadge className="ml-3 align-middle" />
+                        )}
                       </span>
                       <span
                         className={cn(
@@ -201,6 +282,9 @@ export function PolesIndex() {
                       </span>
                       <span className="display flex-1 text-[clamp(1.45rem,5.6vw,2rem)] leading-none text-ink">
                         {pole.name}
+                        {pole.featured && (
+                          <FeaturedBadge className="ml-3 align-middle" />
+                        )}
                       </span>
                       <span
                         className={cn(
