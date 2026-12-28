@@ -77,7 +77,19 @@ export function PolesIndex() {
   const { open, isOpen: assistantOpen } = useAssistant()
   const reduce = useReducedMotion()
   const [activeId, setActiveId] = React.useState<PoleId>('renovation')
-  const [openId, setOpenId] = React.useState<PoleId | null>('renovation')
+  // Pôles indépendants : ouvrir un pôle ne referme pas les autres. Ainsi le
+  // contenu s’ajoute vers le bas (chaîne continue) au lieu de se rabattre
+  // au-dessus, ce qui faisait sauter la vue vers le haut.
+  const [openIds, setOpenIds] = React.useState<ReadonlySet<PoleId>>(
+    () => new Set<PoleId>(['renovation']),
+  )
+  const togglePole = (id: PoleId) =>
+    setOpenIds((prev) => {
+      const next = new Set(prev)
+      if (next.has(id)) next.delete(id)
+      else next.add(id)
+      return next
+    })
 
   const activePole = POLES.find((pole) => pole.id === activeId) ?? POLES[0]
 
@@ -173,7 +185,7 @@ export function PolesIndex() {
           <div className="xl:hidden xl:col-span-12">
             <ul className="border-t border-ink/12">
               {POLES.map((pole) => {
-                const expanded = openId === pole.id
+                const expanded = openIds.has(pole.id)
                 const panelId = `pole-panel-${pole.id}`
                 return (
                   <li key={pole.id} className="border-b border-ink/12">
@@ -181,7 +193,7 @@ export function PolesIndex() {
                       type="button"
                       aria-expanded={expanded}
                       aria-controls={panelId}
-                      onClick={() => setOpenId(expanded ? null : pole.id)}
+                      onClick={() => togglePole(pole.id)}
                       className="flex min-h-16 w-full items-center gap-3.5 py-4 text-left"
                     >
                       <span className="w-6 shrink-0 text-xs font-semibold tracking-[0.08em] text-ink/45 tabular">
