@@ -357,6 +357,20 @@ summary {
   text-wrap: balance;
 }
 
+@keyframes whatsapp-pulse {
+  0%,
+  100% {
+    box-shadow:
+      0 16px 36px -10px rgba(37, 211, 102, 0.8),
+      0 0 0 0 rgba(37, 211, 102, 0.45);
+  }
+  50% {
+    box-shadow:
+      0 16px 36px -10px rgba(37, 211, 102, 0.8),
+      0 0 0 14px rgba(37, 211, 102, 0);
+  }
+}
+
 .sr-only-focusable:not(:focus):not(:focus-within) {
   position: absolute;
   width: 1px;

@@ -178,7 +178,7 @@ export function PolesIndex() {
           <div className="lg:col-span-7">
             <p className="type-kicker flex items-center gap-3 text-ink/55">
               <span className="inline-block h-px w-7 bg-orange" aria-hidden="true" />
-              Et aussi — les six pôles
+              Nous vous proposons aussi
             </p>
             <h2
               id="poles-titre"

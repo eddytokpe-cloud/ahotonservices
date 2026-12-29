@@ -13,7 +13,7 @@ export function FloatingWhatsApp() {
       aria-label="Écrire à AHOTON SERVICES sur WhatsApp (nouvel onglet)"
       tabIndex={isOpen ? -1 : undefined}
       className={cn(
-        'fixed right-5 bottom-5 z-40 inline-flex size-14 items-center justify-center rounded-full bg-[#25D366] text-white shadow-[0_16px_36px_-10px_rgba(37,211,102,0.8)] transition-all duration-200 hover:scale-105 hover:bg-[#1ebe5b] sm:right-7 sm:bottom-7',
+        'animate-[whatsapp-pulse_2.4s_ease-in-out_infinite] fixed right-5 bottom-5 z-40 inline-flex size-14 items-center justify-center rounded-full bg-[#25D366] text-white shadow-[0_16px_36px_-10px_rgba(37,211,102,0.8)] transition-transform duration-200 hover:scale-110 active:scale-95 sm:right-7 sm:bottom-7',
         isOpen && 'pointer-events-none translate-y-4 opacity-0',
       )}
     >

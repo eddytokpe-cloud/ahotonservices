@@ -192,39 +192,39 @@ export const METHOD_STEPS = [
 
 export const FAQ_ITEMS = [
   {
-    question: 'Quelles activités propose AHOTON SERVICES ?',
+    question: 'Mes locaux sont souvent sales en fin de semaine. Pouvez-vous assurer un entretien régulier ?',
     answer:
-      'AHOTON SERVICES regroupe six pôles : rénovation et entretien, froid et climatisation, BTP et immobilier, transport et logistique, santé et bureautique, services et accompagnement. Le sommaire de la page détaille les activités de chaque pôle.',
+      'Oui. Nous prenons en charge l’entretien et le nettoyage de vos bureaux, locaux ou domicile, de façon ponctuelle ou régulière (hebdomadaire ou mensuelle). Décrivez vos locaux et la fréquence souhaitée dans l’assistant : nous convenons du reste ensemble.',
   },
   {
-    question: 'Où se trouve AHOTON SERVICES ?',
+    question: 'Je cherche quelqu’un de confiance pour mon domicile. Comment ça se passe ?',
     answer:
-      'L’établissement est situé à Gbodjè, Abomey-Calavi, au Bénin. L’adresse complète figure dans les mentions légales. Pour savoir si votre projet entre dans son périmètre, indiquez le lieu du projet dans l’assistant.',
+      'Vous nous dites le profil recherché (ménage, garde, assistance…). Nous recrutons et formons la personne avant de la placer chez vous, en entreprise comme à domicile. Écrivez votre besoin dans l’assistant, nous revenons vers vous pour préciser le profil.',
   },
   {
-    question: 'Comment demander un devis ou un rendez-vous ?',
+    question: 'Je dois renforcer mon équipe, mais je n’ai ni le temps ni les moyens de recruter. Que proposez-vous ?',
     answer:
-      'Décrivez votre besoin dans l’assistant : il prépare un message pour WhatsApp. Vous pouvez aussi écrire directement au +229 01 53 53 20 05. AHOTON SERVICES vous répond pour préciser votre demande.',
+      'Nous vous aidons à trouver et préparer le personnel qu’il vous faut : accueil, entretien, gardiennage, assistance. Vous gardez la main sur le choix final — décrivez le poste dans l’assistant, nous vous répondons sous WhatsApp.',
   },
   {
-    question: 'L’assistant est-il une intelligence artificielle ?',
+    question: 'Combien ça coûte ? Comment obtenir un prix ?',
     answer:
-      'Non. L’assistant suit cinq questions fixes et rédige un résumé. Il n’utilise aucun modèle de langage et ne répond pas à des questions libres.',
+      'Chaque besoin est différent (surface, fréquence, profil recherché). L’assistant prépare un résumé de votre demande en cinq questions ; nous vous répondons ensuite avec une proposition adaptée. Envoyer le message ne vous engage à rien.',
   },
   {
-    question: 'Que deviennent les informations que je laisse ?',
+    question: 'J’ai besoin d’aide rapidement, sous 48 heures. Est-ce possible ?',
     answer:
-      'Votre prénom, votre numéro WhatsApp et les détails du projet servent à vous répondre. La page Confidentialité indique quelles données sont collectées, qui y a accès et comment demander leur suppression.',
+      'Précisez « urgent » dans l’assistant (délai sous 48 h). Pour l’entretien et le placement de personnel, nous cherchons une solution courte ; nous vous confirmons la faisabilité dès notre réponse.',
   },
   {
-    question: 'Comment vérifier l’inscription de l’entreprise ?',
+    question: 'Mon besoin ne figure pas dans les activités du site. Que faire ?',
     answer:
-      'AHOTON SERVICES est une entreprise individuelle immatriculée au RCCM sous le numéro COTONOU N° RB/ABC/23 A 100205, au greffe du Tribunal de Commerce de Cotonou, depuis le 29/12/2023.',
+      'Utilisez l’option « Je ne sais pas encore » dans l’assistant ou écrivez-nous directement au +229 01 53 53 20 05. Nous vous dirons si votre demande entre dans nos activités.',
   },
   {
-    question: 'Mon besoin ne figure pas dans les six pôles. Que faire ?',
+    question: 'Où êtes-vous ? Puis-je vérifier que l’entreprise existe vraiment ?',
     answer:
-      'Écrivez sur WhatsApp au +229 01 53 53 20 05 ou utilisez l’assistant avec l’option « Je ne sais pas encore ». Nous vous dirons si votre demande entre dans les activités d’AHOTON SERVICES.',
+      'Nous sommes à Gbodjè, Abomey-Calavi (Bénin). AHOTON SERVICES est une entreprise individuelle immatriculée au RCCM sous le numéro COTONOU N° RB/ABC/23 A 100205, au greffe du Tribunal de Commerce de Cotonou, depuis le 29/12/2023 — le détail figure dans les mentions légales.',
   },
 ] as const
 

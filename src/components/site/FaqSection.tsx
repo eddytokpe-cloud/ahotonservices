@@ -18,19 +18,19 @@ export function FaqSection() {
           <Reveal className="lg:col-span-4">
             <p className="type-kicker flex items-center gap-3 text-ink/55">
               <span className="inline-block h-px w-7 bg-orange" aria-hidden="true" />
-              Questions fréquentes
+              Ce que vous vous demandez
             </p>
             <h2
               id="faq-titre"
               className="display mt-4 text-[clamp(2.7rem,5.1vw,4.4rem)] text-ink"
             >
-              Les réponses
+              Vos vraies questions,
               <br />
-              <em className="text-navy">avant de commencer.</em>
+              <em className="text-navy">nos réponses claires.</em>
             </h2>
             <p className="mt-5 max-w-sm text-[1.0125rem] leading-relaxed text-ink/70">
-              L’essentiel sur AHOTON SERVICES, l’assistant et vos informations. Pour le reste,
-              écrivez-nous directement.
+              Nettoyage, personnel de confiance, délais, prix : les questions que nos clients nous
+              posent vraiment. Pour le reste, écrivez-nous directement.
             </p>
 
             <div className="mt-8 rounded-3xl border border-ink/8 bg-ivory p-6">

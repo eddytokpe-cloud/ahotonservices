@@ -55,11 +55,11 @@ export function Hero() {
 
           <div className="hero-sub mt-7 max-w-xl">
             <p className="text-[1.0625rem] leading-relaxed text-ink/75 sm:text-[1.125rem]">
-              Nos deux métiers phares : <strong className="font-semibold text-ink">l’entretien et le
-              nettoyage</strong> de vos locaux et de votre domicile, et le{' '}
-              <strong className="font-semibold text-ink">recrutement et la formation du personnel</strong>{' '}
-              en entreprise comme à domicile. À Gbodjè, Abomey-Calavi — décrivez votre besoin en
-              quelques questions, l’assistant prépare votre message WhatsApp.
+              Des locaux impeccables, des domiciles soignés, des équipes recrutées et formées à vos
+              côtés : <strong className="font-semibold text-ink">l’entretien ménager</strong> et le{' '}
+              <strong className="font-semibold text-ink">placement de personnel</strong> font notre
+              fierté à Gbodjè, Abomey-Calavi. Décrivez votre besoin en quelques questions,
+              l’assistant prépare votre message WhatsApp.
             </p>
 
             <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">
