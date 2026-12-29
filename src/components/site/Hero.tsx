@@ -114,8 +114,8 @@ export function Hero() {
 
             <div className="absolute bottom-0 left-0 w-[48%] overflow-hidden rounded-2xl border-[5px] border-ivory bg-paper shadow-[0_22px_55px_-26px_rgba(19,34,46,0.6)]">
               <img
-                src="/photos/hero-froid.jpg"
-                alt="Technicien intervenant sur une climatisation murale."
+                src="/photos/nettoyage.jpg"
+                alt="Agent AHOTON SERVICES nettoyant une table basse au domicile d’un client."
                 className="aspect-[4/3] w-full object-cover"
                 decoding="async"
               />

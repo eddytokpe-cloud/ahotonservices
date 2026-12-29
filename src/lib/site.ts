@@ -79,7 +79,7 @@ export const POLES: readonly Pole[] = [
       'Vente de produits d’entretien',
     ],
     image: '/photos/pole-renovation.jpg',
-    imageAlt: 'Artisan tapissier retapissant un canapé en tissu dans son atelier.',
+    imageAlt: 'Agent AHOTON SERVICES nettoyant une table de salon au domicile d’un client.',
     featured: true,
   },
   {
@@ -154,7 +154,8 @@ export const POLES: readonly Pole[] = [
       'Gardiennage',
     ],
     image: '/photos/pole-services.jpg',
-    imageAlt: 'Trois tailleurs cousant à la machine dans un atelier.',
+    imageAlt:
+      'Entretien de recrutement et formation du personnel AHOTON SERVICES en entreprise.',
     featured: true,
   },
 ] as const
