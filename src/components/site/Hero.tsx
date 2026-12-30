@@ -106,7 +106,7 @@ export function Hero() {
               <img
                 src="/photos/hero-transport.jpg"
                 alt="Préparation d’une tournée de livraison de colis à Abomey-Calavi."
-                className="aspect-[4/5] w-full object-cover"
+                className="h-auto w-full object-contain"
                 fetchPriority="high"
                 decoding="async"
               />
@@ -116,7 +116,7 @@ export function Hero() {
               <img
                 src="/photos/nettoyage.jpg"
                 alt="Agent AHOTON SERVICES nettoyant une table basse au domicile d’un client."
-                className="aspect-[4/3] w-full object-cover"
+                className="h-auto w-full object-contain"
                 decoding="async"
               />
             </div>

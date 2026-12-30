@@ -63,7 +63,7 @@ function FeaturedCard({ pole }: { pole: Pole }) {
         <img
           src={pole.image}
           alt={pole.imageAlt}
-          className="aspect-[16/9] w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
+          className="h-auto max-h-[420px] w-full object-contain"
           loading="lazy"
           decoding="async"
         />
@@ -105,7 +105,7 @@ function PolePanel({ pole }: { pole: Pole }) {
           <img
             src={pole.image}
             alt={pole.imageAlt}
-            className="aspect-[16/10] w-full object-cover"
+            className="h-auto max-h-[520px] w-full object-contain"
             loading="lazy"
             decoding="async"
           />
@@ -318,7 +318,7 @@ export function PolesIndex() {
                               <img
                                 src={pole.image}
                                 alt={pole.imageAlt}
-                                className="aspect-[4/3] w-full object-cover"
+                                className="h-auto max-h-[300px] w-full object-contain"
                                 loading="lazy"
                                 decoding="async"
                               />

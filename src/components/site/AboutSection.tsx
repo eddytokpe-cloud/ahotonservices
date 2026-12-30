@@ -60,7 +60,7 @@ export function AboutSection() {
                 <img
                   src="/photos/about-cotonou.jpg"
                   alt="Rue animée de Cotonou, au Bénin."
-                  className="aspect-[4/5] w-full object-cover"
+                  className="h-auto w-full object-contain"
                   loading="lazy"
                   decoding="async"
                 />
@@ -69,7 +69,7 @@ export function AboutSection() {
                 <img
                   src="/photos/about-fabrics.jpg"
                   alt="Tissus et finitions d’un atelier de couture."
-                  className="aspect-[4/3] w-full object-cover"
+                  className="h-auto w-full object-contain"
                   loading="lazy"
                   decoding="async"
                 />
