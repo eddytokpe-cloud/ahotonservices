@@ -5,9 +5,10 @@ import { buildHead } from '@/lib/seo'
 export const Route = createFileRoute('/_site/')({
   head: () =>
     buildHead({
-      title: 'AHOTON SERVICES — Six pôles de services à Abomey-Calavi',
+      title:
+        'AHOTON SERVICES — Entretien, nettoyage, recrutement et formation à Abomey-Calavi',
       description:
-        'Rénovation, froid, BTP, transport, santé, services : six pôles à Gbodjè, Abomey-Calavi. Décrivez votre besoin, recevez un message prêt pour WhatsApp.',
+        'Entretien et nettoyage, recrutement et formation du personnel à domicile et en entreprise, plus 4 autres pôles (froid, BTP, transport, santé) à Gbodjè, Abomey-Calavi, Bénin. Décrivez votre besoin, recevez un message prêt pour WhatsApp.',
       path: '/',
     }),
   component: HomePage,

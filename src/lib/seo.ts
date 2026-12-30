@@ -108,7 +108,7 @@ export function buildHomeJsonLd(siteUrl: string = getSiteUrl()) {
         name: SITE_NAME,
         inLanguage: 'fr',
         description:
-          'AHOTON SERVICES, entreprise individuelle à Gbodjè, Abomey-Calavi : six pôles, un assistant guidé en cinq questions et un message prêt pour WhatsApp.',
+          'AHOTON SERVICES, entreprise individuelle à Gbodjè, Abomey-Calavi (Bénin) : entretien et nettoyage, recrutement et formation du personnel en entreprise et à domicile, plus froid, BTP, transport et santé. Assistant guidé en cinq questions, message prêt pour WhatsApp.',
       },
       {
         '@type': 'LocalBusiness',
@@ -118,7 +118,7 @@ export function buildHomeJsonLd(siteUrl: string = getSiteUrl()) {
         image: ogImage,
         logo: `${siteUrl}/ahoton-logo.webp`,
         description:
-          'Rénovation et entretien, froid et climatisation, BTP et immobilier, transport et logistique, santé et bureautique, services et accompagnement.',
+          'Entretien et nettoyage, recrutement et formation du personnel en entreprise et à domicile, rénovation, froid et climatisation, BTP et immobilier, transport et logistique, santé et bureautique, services et accompagnement à Abomey-Calavi, Bénin.',
         telephone: PHONE_TEL,
         email: CONTACT_EMAIL,
         identifier: LEGAL.rccm,
