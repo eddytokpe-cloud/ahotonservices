@@ -15,6 +15,7 @@ export const Route = createRootRoute({
       { name: 'color-scheme', content: 'light' },
       { name: 'theme-color', content: '#fbf8f2' },
       { name: 'application-name', content: 'AHOTON SERVICES' },
+      { name: 'google-site-verification', content: 'vog8BqYU8tOnRgJdE1OL_Evh1PrVxm0cv9oim7S9vto' },
       {
         title: 'AHOTON SERVICES — Six pôles de services à Abomey-Calavi',
       },
