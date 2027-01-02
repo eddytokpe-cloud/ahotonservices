@@ -6,7 +6,7 @@ export const CONTACT_EMAIL = 'agbessioscar@gmail.com'
 
 export const SITE_NAME = 'AHOTON SERVICES'
 export const SITE_TAGLINE = 'Gbodjè, Abomey-Calavi, Bénin'
-export const SITE_URL_FALLBACK = 'https://ahotonservices-26.vercel.app'
+export const SITE_URL_FALLBACK = 'https://www.ahotonservices.online'
 export const LEGAL_LAST_UPDATED = '21 décembre 2026'
 
 export const LEGAL = {

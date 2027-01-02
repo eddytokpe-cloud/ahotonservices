@@ -15,7 +15,7 @@ Tout le contenu à copier-coller pour créer la fiche sur https://business.googl
 | Adresse | `Gbodjè, Abomey-Calavi, Bénin` (puis placer le repère précis sur la carte : Maison KOHOVI SEGO, Gbodjè) |
 | Zone desservie | `Abomey-Calavi`, `Cotonou`, `Godomey`, `Calavi`, `Porto-Novo` (à adapter : 20 zones max) |
 | Téléphone | `+229 01 53 53 20 05` |
-| Site web | `https://ahotonservices-26.vercel.app/` |
+| Site web | `https://www.ahotonservices.online/` |
 | E-mail | `agbessioscar@gmail.com` |
 | Horaires | Exemple : lun.–ven. 8h–18h, sam. 8h–14h, dim. fermé — **à ajuster selon vos vraies heures** |
 | Date d’ouverture | `29/12/2023` |
@@ -76,7 +76,7 @@ Privilégier des photos réelles prises au téléphone (format paysage, nettes) 
 3. Choisir la catégorie principale `Entreprise de nettoyage`, puis ajouter les secondaires.
 4. Adresse : `Gbodjè, Abomey-Calavi, Bénin` → positionner le repère précisément → choisir « Oui » ou « Non » pour « Je sers les clients à leur adresse ».
 5. Zone desservie : ajouter Abomey-Calavi, Cotonou, etc.
-6. Téléphone `+229 01 53 53 20 05` → Site web `https://ahotonservices-26.vercel.app/`.
+6. Téléphone `+229 01 53 53 20 05` → Site web `https://www.ahotonservices.online/`.
 7. Coller la description, ajouter les services, les horaires, les attributs.
 8. **Vérification** : Google propose généralement une vérification par téléphone, SMS ou vidéo (parfois courrier).
    - Pour la vérification vidéo : filmer l’extérieur du local/enseigne, l’intérieur, le matériel (produits d’entretien, véhicule, outils), et un document d’entreprise (RCCM, facture, attestation) — sans montrer de données sensibles inutiles.
@@ -97,4 +97,4 @@ Privilégier des photos réelles prises au téléphone (format paysage, nettes) 
 ## 8) Après la fiche : indexation du site
 
 Une fois la fiche publiée, suivre `docs/indexation-google.md` pour Google Search Console + soumission du sitemap.
-Le site doit d’abord être redéployé avec l’URL corrigée `https://ahotonservices-26.vercel.app/` (canonical, sitemap, robots).
+Le site doit d’abord être redéployé avec l’URL corrigée `https://www.ahotonservices.online/` (canonical, sitemap, robots).

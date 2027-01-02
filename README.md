@@ -40,7 +40,7 @@ Règles impératives :
 
 - ne jamais préfixer `SUPABASE_SERVICE_ROLE_KEY` par `VITE_` et ne jamais la faire apparaître dans un composant client ;
 - ne jamais commiter `.env` ;
-- si `VITE_SITE_URL` est absente, le site retombe sur `https://ahotonservices-26.vercel.app`. **Remplacez cette URL de repli par le domaine réel** dès qu’il est connu (`VITE_SITE_URL` en production).
+- si `VITE_SITE_URL` est absente, le site retombe sur `https://www.ahotonservices.online`. **Remplacez cette URL de repli par le domaine réel** dès qu’il est connu (`VITE_SITE_URL` en production).
 
 ## Configuration Supabase
 
@@ -142,7 +142,7 @@ Les tests n’ont besoin d’aucun projet Supabase réel : les appels sont simul
 2. Ajoutez les variables d’environnement de production : `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`, `VITE_SITE_URL`, `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`.
 3. Déployez. Vercel exécute `npm run build` et sert la sortie Nitro.
 4. Vérifiez après mise en ligne : `/`, `/mentions-legales`, `/confidentialite`, `/sitemap.xml`, `/robots.txt`, `/og-image.png`, `/admin`, ainsi que les en-têtes de sécurité et `X-Robots-Tag` sur `/admin`.
-5. Remplacez l’URL de repli `https://ahotonservices-26.vercel.app` par le domaine définitif dans `src/lib/site.ts` si le domaine change, ou assurez-vous que `VITE_SITE_URL` est bien définie.
+5. Remplacez l’URL de repli `https://www.ahotonservices.online` par le domaine définitif dans `src/lib/site.ts` si le domaine change, ou assurez-vous que `VITE_SITE_URL` est bien définie.
 
 Pour le développement local avec Supabase CLI, les deux fichiers de `supabase/migrations/` peuvent aussi être appliqués avec votre outil habituel ; ils sont écrits en SQL standard, sans dépendance à une extension autre que `pgcrypto`/`gen_random_uuid()` (fourni par Supabase).
 

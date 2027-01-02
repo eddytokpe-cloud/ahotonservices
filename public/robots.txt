@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://ahotonservices-26.vercel.app/sitemap.xml
+Sitemap: https://www.ahotonservices.online/sitemap.xml
